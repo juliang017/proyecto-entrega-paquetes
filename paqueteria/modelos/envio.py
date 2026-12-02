@@ -3,19 +3,35 @@
 La operación toca dos tablas, ``envio`` y ``paquete``, y no puede quedar a
 medias: o quedan el envío y todos sus paquetes, o no queda nada.
 
-Permisos (Scripts/vistas_esquema_5.sql): el INSERT en ``envio`` lo da
-``rol_administrador_operativo`` y el INSERT en ``paquete`` lo da
-``rol_empresa``; el usuario de operación tiene ambos roles.
+Permisos (Scripts/vistas_esquema_5.sql), el usuario de operación tiene:
+
+* ``rol_administrador_operativo``: INSERT en ``envio`` y UPDATE (``envio``)
+  en ``paquete``.
+* ``rol_empresa``: INSERT en ``paquete`` solo de las columnas descripcion,
+  observacion, peso, es_fragil, empresa, destinatario y direccion. No puede
+  escribir ``id`` (lo genera ``DEFAULT (UUID())``) ni ``envio``.
+
+Por eso el paquete se registra en dos pasos, igual que en el negocio: la
+empresa lo registra sin envío y el administrador lo asigna al envío.
 
 Pasos dentro de una sola transacción:
 
 1. Regla del negocio que el esquema no alcanza a vigilar (la hace cumplir la
    aplicación, ver ``validar_regla_vehiculo``).
 2. INSERT del envío.
-3. INSERT de cada paquete. El trigger ``trg_validar_paquete_envio_insert`` del
-   esquema puede rechazar un paquete (localidad distinta a la de la ruta o
-   peso total mayor a la capacidad del vehículo).
+3. Por cada paquete: INSERT sin envío, se identifica el id que generó MySQL y
+   UPDATE para asignarlo al envío. El trigger
+   ``trg_validar_paquete_envio_update`` del esquema puede rechazar la
+   asignación (localidad distinta a la de la ruta o peso total mayor a la
+   capacidad del vehículo).
 4. COMMIT. Si cualquier paso falla, ROLLBACK.
+
+¿Cómo se sabe el id del paquete recién insertado? El id es un UUID generado
+por MySQL y ``LAST_INSERT_ID()`` solo sirve para AUTO_INCREMENT. Al comenzar
+la transacción se leen los ids de los paquetes sin envío. En REPEATABLE READ
+(el aislamiento por defecto de InnoDB) las lecturas siguientes de la
+transacción ven esa misma foto más lo que la propia transacción inserta, así
+que el único id nuevo sin envío es el del paquete que se acaba de insertar.
 
 Para la demostración se puede **forzar un fallo a la mitad**: después de
 insertar el envío y el primer paquete se lanza ``FalloForzado``. Los conteos
@@ -58,8 +74,8 @@ SQL_INSERTAR_ENVIO = """
 
 # Registrar la entrega de un envío (UPDATE, requisitos 7 y 8). Solo cambia
 # envíos recogidos o en tránsito; los demás dan 0 filas afectadas.
-# rol_administrador_operativo tiene UPDATE sobre envio; rol_conductor no
-# (ver el comentario en vistas_esquema_5.sql), así que la base lo rechaza.
+# rol_administrador_operativo tiene UPDATE sobre envio; rol_conductor solo
+# tiene SELECT sobre dos vistas, así que la base rechaza el UPDATE.
 SQL_REGISTRAR_ENTREGA = """
     UPDATE envio
     SET estado = 'Entregado',
@@ -68,10 +84,26 @@ SQL_REGISTRAR_ENTREGA = """
       AND estado IN ('Recogido', 'En tránsito')
 """
 
+# Solo las columnas que rol_empresa puede insertar. id lo genera MySQL.
 SQL_INSERTAR_PAQUETE = """
-    INSERT INTO paquete (id, descripcion, observacion, peso, es_fragil,
-                         empresa, destinatario, direccion, envio)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+    INSERT INTO paquete (descripcion, observacion, peso, es_fragil,
+                         empresa, destinatario, direccion)
+    VALUES (%s, %s, %s, %s, %s, %s, %s)
+"""
+
+# Paquetes que todavía no están asignados a ningún envío.
+SQL_PAQUETES_SIN_ENVIO = """
+    SELECT id
+    FROM paquete
+    WHERE envio IS NULL
+"""
+
+# rol_administrador_operativo: UPDATE (envio) ON paquete.
+SQL_ASIGNAR_PAQUETE = """
+    UPDATE paquete
+    SET envio = %s
+    WHERE id = %s
+      AND envio IS NULL
 """
 
 
@@ -165,11 +197,13 @@ def registrar_envio_con_paquetes(bd, envio, paquetes, forzar_fallo=False):
             )
             resultado.paso(f"INSERT INTO envio → {filas} fila(s) afectada(s)")
 
+            # Foto de los paquetes sin envío al empezar (ver docstring del módulo).
+            sin_envio = _ids_sin_envio(tx)
+
             for numero, paquete in enumerate(paquetes_limpios, start=1):
                 filas = tx.ejecutar(
                     SQL_INSERTAR_PAQUETE,
                     (
-                        str(uuid.uuid4()),
                         paquete["descripcion"],
                         paquete["observacion"],
                         paquete["peso"],
@@ -177,11 +211,18 @@ def registrar_envio_con_paquetes(bd, envio, paquetes, forzar_fallo=False):
                         paquete["empresa"],
                         paquete["destinatario"],
                         paquete["direccion"],
-                        id_envio,
                     ),
                 )
                 resultado.paso(
-                    f"INSERT INTO paquete (paquete {numero}) → {filas} fila(s) afectada(s)"
+                    f"INSERT INTO paquete (paquete {numero}, sin envío) → "
+                    f"{filas} fila(s) afectada(s)"
+                )
+
+                id_paquete = _id_recien_insertado(tx, sin_envio)
+                filas = tx.ejecutar(SQL_ASIGNAR_PAQUETE, (id_envio, id_paquete))
+                resultado.paso(
+                    f"UPDATE paquete SET envio (paquete {numero}) → "
+                    f"{filas} fila(s) afectada(s)"
                 )
 
                 if forzar_fallo and numero == 1:
@@ -211,6 +252,26 @@ def registrar_envio_con_paquetes(bd, envio, paquetes, forzar_fallo=False):
 
     resultado.conteo_despues = conteos(bd)
     return resultado
+
+
+def _ids_sin_envio(tx):
+    return {fila["id"] for fila in tx.consultar(SQL_PAQUETES_SIN_ENVIO)}
+
+
+def _id_recien_insertado(tx, conocidos):
+    """Devuelve el id del paquete que esta transacción acaba de insertar.
+
+    ``conocidos`` se actualiza para que el siguiente paquete no lo repita.
+    """
+    nuevos = _ids_sin_envio(tx) - conocidos
+    if len(nuevos) != 1:
+        # No debería pasar en REPEATABLE READ; si pasa, se aborta la transacción.
+        raise ReglaNegocioError(
+            "No se pudo identificar el paquete recién registrado. No se guardó nada."
+        )
+    id_paquete = nuevos.pop()
+    conocidos.add(id_paquete)
+    return id_paquete
 
 
 # ---------------------------------------------------------------------- #

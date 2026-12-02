@@ -108,11 +108,16 @@ La aplicación usa solo los roles definidos en `vistas_esquema_5.sql`:
 | Perfil en la página | Usuario MySQL | Roles | Qué puede hacer |
 |---------------------|---------------|-------|-----------------|
 | Consulta | `app_consulta` | `rol_conductor` | Solo SELECT sobre `v_coordinacion_envio` y `v_detalle_direccion_paquete` |
-| Operación | `app_operacion` | `rol_administrador_operativo` + `rol_empresa` | SELECT sobre todas las tablas, gestión de envíos y destinatarios, INSERT de paquetes, SELECT sobre `v_paquete` |
+| Operación | `app_operacion` | `rol_administrador_operativo` + `rol_empresa` + `rol_admin` | SELECT sobre todas las tablas, gestión de envíos y destinatarios, asignar paquetes a envíos; INSERT de paquetes y SELECT sobre `v_paquete` (rol_empresa); INSERT y UPDATE de empresas (rol_admin) |
 
 Al archivo solo se le agregó una línea, `GRANT DELETE ON persona TO
 rol_administrador_operativo`, porque ningún rol tenía DELETE y el requisito 8
 lo pide.
+
+`rol_empresa` solo puede insertar algunas columnas de `paquete` (no `id` ni
+`envio`). Por eso, al registrar un envío, cada paquete se inserta sin envío y
+luego se asigna con `UPDATE paquete SET envio`, que es el permiso de
+`rol_administrador_operativo`. Todo dentro de la misma transacción.
 
 Cada perfil ve un menú distinto. Si el perfil de consulta entra por la URL a
 una pantalla de operación, MySQL rechaza el SELECT (error 1142) y la página lo
@@ -129,7 +134,7 @@ explica.
 | 5 | Alertas | Alertas (operación) | `modelos/alertas.py` |
 | 6 | Vistas | Coordinación y Entregas (consulta); Paquetes por empresa (operación) | `modelos/vistas.py` |
 | 7 | Dos roles | Selector de usuario; botón «Registrar entrega» | `config.py`, `sesion.py`, `Scripts/usuarios_app_5.sql` |
-| 8 | Formularios y excepciones | Personas, Registrar entrega, Registrar envío (operación) | `modelos/persona.py`, `modelos/envio.py`, `datos/traductor_errores.py` |
+| 8 | Formularios y excepciones | Empresas, Personas, Registrar entrega, Registrar envío (operación) | `modelos/empresa.py`, `modelos/persona.py`, `modelos/envio.py`, `datos/traductor_errores.py` |
 | 9 | Transacción | Registrar envío (operación) | `modelos/envio.py` |
 | 10 | Inyección SQL | — | Todos los cursores con `prepared=True`; `pruebas/demo_inyeccion_sql.py` |
 
@@ -142,24 +147,28 @@ explica.
    con el error 1142 (rol_conductor no tiene UPDATE sobre envio) y la página
    dice que el usuario no tiene permiso. Con *Operación*, el mismo botón en el
    detalle del envío funciona y dice «Filas afectadas: 1».
-3. **INSERT + UNIQUE**: con *Operación*, en Personas registre el documento
+3. **CHECK y UNIQUE en empresas**: con *Operación*, en Empresas registre el
+   NIT `123` (lo rechaza `empresa_nit_check`) y luego la razón social
+   `Empresa 1` con NIT `900000099-9` (UNIQUE). Con NIT `900000099-9` y razón
+   social `Empresa 99` queda registrada: «Filas afectadas: 1».
+4. **INSERT + UNIQUE en personas**: en Personas registre el documento
    `2000000001` con el teléfono `3000000001` (ya existe). La base lo rechaza
    por UNIQUE y no queda nada guardado. Con el teléfono `3009999999` queda
    registrada: «persona 1, correo 1, teléfono 1».
-4. **UPDATE**: edite el nombre de esa persona: «Filas afectadas: 1».
-5. **DELETE + foránea**: elimine `1000000010` (es destinatario de paquetes):
-   la llave foránea lo impide. Eliminar la persona creada en el paso 3 sí
+5. **UPDATE**: edite el nombre de esa persona: «Filas afectadas: 1».
+6. **DELETE + foránea**: elimine `1000000010` (es destinatario de paquetes):
+   la llave foránea lo impide. Eliminar la persona creada en el paso 4 sí
    funciona: «Filas afectadas: 1».
-6. **CHECK**: en Registrar envío escriba el costo `-100`: lo rechaza
+7. **CHECK en la transacción**: en Registrar envío escriba el costo `-100`: lo rechaza
    `envio_costo_check` y la transacción hace ROLLBACK.
-7. **Transacción con COMMIT**: en Registrar envío escoja `RUTA-01 · Bosa`,
+8. **Transacción con COMMIT**: en Registrar envío escoja `RUTA-01 · Bosa`,
    vehículo `ABC005` (Disponible, conductor Activo), costo `12000` y un paquete
    de 2 kg con una dirección del grupo **Bosa**.
-8. **Fallo a la mitad**: repita el paso 7 con dos paquetes y marque
+9. **Fallo a la mitad**: repita el paso 8 con dos paquetes y marque
    «Forzar un fallo». Los conteos de `envio` y `paquete` quedan iguales.
-   También falla de forma natural si el segundo paquete va a otra localidad
-   (lo rechaza el trigger del esquema).
-9. **Regla del negocio de la aplicación**: escoja el vehículo `ABC003`
+   También falla de forma natural si el segundo paquete va a otra localidad:
+   el trigger `trg_validar_paquete_envio_update` rechaza la asignación.
+10. **Regla del negocio de la aplicación**: escoja el vehículo `ABC003`
    (Mantenimiento) o `ABC004` (conductor Suspendido).
 
 Para dejar los datos como al inicio, vuelva a correr `Scripts/poblar_5.sql`.

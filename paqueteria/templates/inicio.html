@@ -28,6 +28,7 @@
         <li><a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>: conductores con sus entregas (LEFT JOIN, aparecen los ceros).</li>
         <li><a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>: NOT EXISTS y subconsultas.</li>
         <li><a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa</a>: lee de la vista <code>v_paquete</code> (rol_empresa).</li>
+        <li><a href="{{ url_for('empresas.listar') }}">Empresas</a>: INSERT y UPDATE con CHECK del NIT y UNIQUE de la razón social (rol_admin).</li>
         <li><a href="{{ url_for('personas.listar') }}">Personas</a>: INSERT, UPDATE y DELETE de destinatarios con mensajes del negocio.</li>
         <li><a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>: transacción envío + paquetes con COMMIT o ROLLBACK.</li>
       {% else %}

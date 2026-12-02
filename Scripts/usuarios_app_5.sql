@@ -8,10 +8,11 @@
 --       v_detalle_direccion_paquete. Si intenta escribir (por ejemplo,
 --       registrar una entrega), MySQL responde con el error 1142.
 --
---   * app_operacion -> rol_administrador_operativo + rol_empresa
---       El administrador lee todas las tablas y gestiona envíos y
---       destinatarios; rol_empresa le aporta INSERT sobre paquete y SELECT
---       sobre la vista v_paquete.
+--   * app_operacion -> rol_administrador_operativo + rol_empresa + rol_admin
+--       rol_administrador_operativo: lee todas las tablas, gestiona envíos y
+--         destinatarios y asigna paquetes a envíos (UPDATE (envio) ON paquete).
+--       rol_empresa: INSERT de paquetes (sin id ni envío) y SELECT sobre v_paquete.
+--       rol_admin: INSERT y UPDATE sobre empresa.
 --
 -- Este archivo NO contiene contraseñas. Antes de correrlo, en la misma
 -- sesión de MySQL (como root o un usuario con CREATE USER), defina:
@@ -46,7 +47,7 @@ PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 SET @sql = CONCAT('ALTER USER ''app_consulta''@', QUOTE(@host_app), ' DEFAULT ROLE ALL');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
--- Usuario de operación -> rol_administrador_operativo + rol_empresa
+-- Usuario de operación -> rol_administrador_operativo + rol_empresa + rol_admin
 SET @sql = CONCAT('DROP USER IF EXISTS ''app_operacion''@', QUOTE(@host_app));
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
@@ -54,7 +55,7 @@ SET @sql = CONCAT('CREATE USER ''app_operacion''@', QUOTE(@host_app),
                   ' IDENTIFIED BY ', QUOTE(@clave_operacion));
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
-SET @sql = CONCAT('GRANT ''rol_administrador_operativo'', ''rol_empresa'' TO ''app_operacion''@',
+SET @sql = CONCAT('GRANT ''rol_administrador_operativo'', ''rol_empresa'', ''rol_admin'' TO ''app_operacion''@',
                   QUOTE(@host_app));
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 

@@ -9,7 +9,8 @@ usuario distinto. Los permisos reales los dan los roles definidos en
 Scripts/vistas_esquema_5.sql, no la aplicación:
 
 * consulta  -> ``app_consulta``  con ``rol_conductor``.
-* operación -> ``app_operacion`` con ``rol_administrador_operativo`` y ``rol_empresa``.
+* operación -> ``app_operacion`` con ``rol_administrador_operativo``,
+  ``rol_empresa`` y ``rol_admin``.
 """
 
 import os
@@ -33,8 +34,8 @@ PERFILES = {
     "operacion": {
         "nombre": "Operación",
         "descripcion": (
-            "Administrador operativo (rol_administrador_operativo + rol_empresa): "
-            "lee todas las tablas, gestiona envíos, paquetes y destinatarios."
+            "Administrador (rol_administrador_operativo + rol_empresa + rol_admin): "
+            "lee todas las tablas, gestiona envíos, paquetes, destinatarios y empresas."
         ),
         "prefijo_entorno": "DB_OPERACION",
     },
