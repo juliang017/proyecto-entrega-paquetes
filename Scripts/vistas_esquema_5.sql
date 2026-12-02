@@ -27,14 +27,6 @@ LEFT JOIN `vehiculo` v ON v.`placa` = e.`vehiculo`
 LEFT JOIN `conductor` c ON c.`num_licencia` = v.`id_conductor`
 LEFT JOIN `ruta` r ON r.`id_ruta` = e.`id_ruta`;
 
-CREATE OR REPLACE VIEW `v_actualizar_envio` AS
-SELECT `id` AS `id_envio`,
-       `fecha_solicitud`,
-       `estado`,
-       `fecha_recorrido`,
-       `fecha_entrega`
-FROM `envio`;
-
 CREATE OR REPLACE VIEW `v_detalle_direccion_paquete` AS
 SELECT p.`id` AS `id_paquete`,
        e.`id` AS `id_envio`,
@@ -66,22 +58,22 @@ LEFT JOIN `envio` e ON e.`id` = p.`envio`;
 CREATE ROLE IF NOT EXISTS 'rol_empresa';
 CREATE ROLE IF NOT EXISTS 'rol_conductor';
 CREATE ROLE IF NOT EXISTS 'rol_administrador_operativo';
+CREATE ROLE IF NOT EXISTS 'rol_admin';
 
--- Los roles son generales y los permisos de MySQL no filtran filas por empresa
--- o conductor. Estas vistas y permisos no deben considerarse aislamiento entre
--- entidades; para ello se requiere una identidad vinculada a cada empresa/conductor.
 
 -- Empresa: consulta paquetes/envios y puede registrar paquetes y destinatarios.
 GRANT SELECT ON `v_paquete` TO 'rol_empresa';
 GRANT SELECT ON `direccion` TO 'rol_empresa';
-GRANT INSERT ON `paquete` TO 'rol_empresa';
+GRANT INSERT (`descripcion`, `observacion`, `peso`, `es_fragil`,
+              `empresa`, `destinatario`, `direccion`)
+  ON `paquete` TO 'rol_empresa';
 GRANT INSERT ON `persona` TO 'rol_empresa';
 GRANT INSERT ON `correo` TO 'rol_empresa';
 GRANT INSERT ON `telefono` TO 'rol_empresa';
+GRANT INSERT, UPDATE ON `direccion_general` TO 'rol_empresa';
+GRANT INSERT, UPDATE ON `direccion`         TO 'rol_empresa';
 
 -- Conductor: consulta coordinacion y detalle de entregas.
--- No se concede UPDATE de envios ni contactos porque, sin vinculo cuenta-conductor,
--- el rol permitiria modificar datos de todos los conductores y envios.
 GRANT SELECT ON `v_coordinacion_envio` TO 'rol_conductor';
 GRANT SELECT ON `v_detalle_direccion_paquete` TO 'rol_conductor';
 
@@ -118,4 +110,12 @@ GRANT INSERT, UPDATE ON `persona` TO 'rol_administrador_operativo';
 GRANT INSERT, UPDATE ON `correo` TO 'rol_administrador_operativo';
 GRANT INSERT, UPDATE ON `telefono` TO 'rol_administrador_operativo';
 GRANT UPDATE (`estado`) ON `conductor` TO 'rol_administrador_operativo';
+GRANT UPDATE (`envio`) ON `paquete` TO 'rol_administrador_operativo';
 GRANT INSERT, UPDATE ON `vehiculo` TO 'rol_administrador_operativo';
+GRANT INSERT, UPDATE ON `horario_conductor` TO 'rol_administrador_operativo';
+GRANT INSERT, UPDATE  ON `dia_conductor`     TO 'rol_administrador_operativo';
+
+--
+GRANT INSERT, UPDATE ON `empresa` TO `rol_admin`;
+GRANT INSERT, UPDATE ON `conductor` TO `rol_admin`;
+GRANT INSERT, UPDATE ON `vehiculo` TO `rol_admin`;
