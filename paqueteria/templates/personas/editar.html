@@ -2,7 +2,7 @@
 {% block titulo %}Editar persona{% endblock %}
 {% block contenido %}
   <p><a href="{{ url_for('personas.listar') }}">← Personas</a></p>
-  <h1>Editar persona {{ persona.num_documento }} (UPDATE)</h1>
+  <h1>Editar persona {{ persona.num_documento }}</h1>
 
   <form class="formulario" method="post" action="{{ url_for('personas.actualizar', num_documento=persona.num_documento) }}">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

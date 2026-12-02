@@ -2,8 +2,6 @@
 {% block titulo %}Paquetes por empresa{% endblock %}
 {% block contenido %}
   <h1>Paquetes por empresa</h1>
-  <p class="nota">Esta pantalla lee de la vista <code>v_paquete</code> (Scripts/vistas_esquema_5.sql), no de las tablas.
-    El SQL está en <code>paqueteria/modelos/vistas.py</code>. Permiso: <code>rol_empresa</code>.</p>
 
   <form class="formulario en-linea" method="get" action="{{ url_for('vistas.ver_paquetes_empresa') }}">
     <label for="nit">Empresa:</label>

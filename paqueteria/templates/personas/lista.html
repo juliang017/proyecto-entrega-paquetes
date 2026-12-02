@@ -4,9 +4,7 @@
   <h1>Personas (destinatarios)</h1>
 
   <section class="tarjeta">
-    <h2>Registrar destinatario (INSERT en persona, correo y teléfono)</h2>
-    <p class="nota">Las tres inserciones van en una transacción. Si el teléfono ya está registrado (UNIQUE)
-      o el documento o el correo se repiten, la base lo rechaza y no queda nada a medias.</p>
+    <h2>Registrar destinatario</h2>
     <form class="formulario" method="post" action="{{ url_for('personas.crear') }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <label>Número de documento <input type="text" name="num_documento" value="{{ formulario.get('num_documento', '') }}"></label>
@@ -16,9 +14,6 @@
       <button type="submit">Registrar</button>
     </form>
   </section>
-
-  <p class="nota">No se puede eliminar a quien es destinatario de paquetes o está registrado como conductor (llaves foráneas).
-    Al eliminar una persona, su correo y su teléfono se borran por ON DELETE CASCADE.</p>
   <table class="datos">
     <thead>
       <tr><th>Documento</th><th>Tipo</th><th>Nombre</th><th>Apellidos</th><th>Teléfono</th><th>Correo</th>
