@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Personas{% endblock %}
+{% block contenido %}
+  <h1>Personas (destinatarios)</h1>
+  {% include "_aviso_consulta.html" %}
+
+  <section class="tarjeta">
+    <h2>Registrar persona (INSERT)</h2>
+    <form class="formulario" method="post" action="{{ url_for('personas.crear') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Número de documento <input type="text" name="num_documento" value="{{ formulario.get('num_documento', '') }}"></label>
+      {% with datos = formulario %}{% include "personas/_campos.html" %}{% endwith %}
+      <button type="submit">Registrar</button>
+    </form>
+  </section>
+
+  <p class="nota">No se puede eliminar a quien es destinatario de paquetes o está registrado como conductor (llaves foráneas).</p>
+  <table class="datos">
+    <thead>
+      <tr><th>Documento</th><th>Tipo</th><th>Nombre</th><th>Apellidos</th><th class="numero">Paquetes recibidos</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for p in personas %}
+        <tr>
+          <td>{{ p.num_documento }}</td>
+          <td>{{ p.tipo_documento }}</td>
+          <td>{{ p.primer_nombre }} {{ p.segundo_nombre or '' }}</td>
+          <td>{{ p.primer_apellido }} {{ p.segundo_apellido or '' }}</td>
+          <td class="numero">{{ p.paquetes_recibidos }}</td>
+          <td class="acciones">
+            <a href="{{ url_for('personas.editar', num_documento=p.num_documento) }}">Editar</a>
+            <form method="post" action="{{ url_for('personas.eliminar', num_documento=p.num_documento) }}"
+                  onsubmit="return confirm('¿Eliminar esta persona?');">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="peligro">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

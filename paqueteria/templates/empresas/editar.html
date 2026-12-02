@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Editar empresa{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('empresas.listar') }}">← Empresas</a></p>
+  <h1>Editar empresa {{ empresa.nit }} (UPDATE)</h1>
+  {% include "_aviso_consulta.html" %}
+
+  <form class="formulario" method="post" action="{{ url_for('empresas.actualizar', nit=empresa.nit) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>NIT <input type="text" value="{{ empresa.nit }}" disabled></label>
+    <label>Razón social <input type="text" name="razon_social" value="{{ empresa.razon_social }}"></label>
+    <button type="submit">Guardar</button>
+  </form>
+  <p class="nota">Si la razón social ya la usa otra empresa, la base lo rechaza (UNIQUE).</p>
+{% endblock %}

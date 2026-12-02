@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block contenido %}
+  <h1>Alertas para el negocio</h1>
+
+  <section class="tarjeta">
+    <h2>⚠ Empresas que no han registrado ningún paquete ({{ empresas_sin_paquetes|length }})</h2>
+    <p class="nota">NOT EXISTS (paquete de la empresa). Clientes creados que aún no usan el servicio: contactarlos para su primer envío.</p>
+    {% if empresas_sin_paquetes %}
+      <table class="datos">
+        <thead><tr><th>NIT</th><th>Razón social</th></tr></thead>
+        <tbody>
+          {% for fila in empresas_sin_paquetes %}
+            <tr><td>{{ fila.nit }}</td><td>{{ fila.razon_social }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">Todas las empresas tienen al menos un paquete.</p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>⚠ Envíos no cancelados sin ningún paquete ({{ envios_sin_paquetes|length }})</h2>
+    <p class="nota">NOT EXISTS (paquete del envío). Un envío cobrado o entregado sin paquetes es un error de registro que hay que revisar.</p>
+    {% if envios_sin_paquetes %}
+      <table class="datos">
+        <thead><tr><th>Fecha solicitud</th><th>Envío</th><th>Estado</th><th>Vehículo</th><th>Ruta</th><th class="numero">Costo</th></tr></thead>
+        <tbody>
+          {% for fila in envios_sin_paquetes %}
+            <tr>
+              <td>{{ fila.fecha_solicitud|fecha }}</td>
+              <td><a href="{{ url_for('consultas.ver_envio', id_envio=fila.id_envio) }}" title="{{ fila.id_envio }}"><code>{{ fila.id_envio|corto }}</code></a></td>
+              <td>{{ fila.estado }}</td><td>{{ fila.vehiculo }}</td><td>{{ fila.id_ruta }}</td>
+              <td class="numero">{{ fila.costo|moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">Todos los envíos activos tienen paquetes.</p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>⚠ Envíos más caros que el promedio de su ruta ({{ sobre_promedio|length }})</h2>
+    <p class="nota">Subconsulta correlacionada: costo &gt; AVG(costo) de los envíos de la misma ruta. Revisar si la tarifa está bien aplicada.</p>
+    {% if sobre_promedio %}
+      <table class="datos">
+        <thead><tr><th>Ruta</th><th>Envío</th><th class="numero">Costo</th><th class="numero">Promedio de la ruta</th></tr></thead>
+        <tbody>
+          {% for fila in sobre_promedio %}
+            <tr>
+              <td>{{ fila.id_ruta }}</td>
+              <td><a href="{{ url_for('consultas.ver_envio', id_envio=fila.id_envio) }}" title="{{ fila.id_envio }}"><code>{{ fila.id_envio|corto }}</code></a></td>
+              <td class="numero">{{ fila.costo|moneda }}</td>
+              <td class="numero">{{ fila.promedio_ruta|moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">Ningún envío supera el promedio de su ruta.</p>
+    {% endif %}
+  </section>
+{% endblock %}

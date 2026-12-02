@@ -1,0 +1,8 @@
+{# Se incluye en los formularios de escritura. La página NO bloquea el envío:
+   es la base de datos la que rechaza al perfil de consulta (requisito 7). #}
+{% if not es_operacion %}
+  <div class="aviso info">
+    Está usando el perfil de <strong>Consulta</strong>. Puede enviar el formulario, pero la base de datos
+    rechazará la escritura porque <code>rol_consulta</code> solo tiene permiso de lectura.
+  </div>
+{% endif %}

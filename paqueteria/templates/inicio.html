@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+  <h1>Inicio</h1>
+
+  <section class="tarjeta">
+    <h2>Conexión con la base de datos</h2>
+    {% if error %}
+      {# Requisito 1: si la base está caída o dormida, la página lo dice sin romperse. #}
+      <div class="aviso error">{{ error }}</div>
+    {% else %}
+      <table class="datos compacta">
+        <tr><th>Perfil escogido</th><td>{{ perfiles[perfil].nombre }} — {{ perfiles[perfil].descripcion }}</td></tr>
+        <tr><th>Usuario de MySQL</th><td><code>{{ sesion_bd.usuario }}</code></td></tr>
+        <tr><th>Roles activos</th><td><code>{{ sesion_bd.roles }}</code></td></tr>
+        <tr><th>Base de datos</th><td><code>{{ sesion_bd.base }}</code></td></tr>
+        <tr><th>Versión del servidor</th><td><code>{{ sesion_bd.version }}</code></td></tr>
+      </table>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>Pantallas</h2>
+    <ul class="lista-pantallas">
+      <li><a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>: paquetes por destinatario (WHERE con parámetro y ORDER BY con desempate).</li>
+      <li><a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>: GROUP BY, HAVING y porcentaje de envíos entregados.</li>
+      <li><a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>: conductores con sus entregas (LEFT JOIN, aparecen los ceros).</li>
+      <li><a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>: NOT EXISTS y subconsultas.</li>
+      <li><a href="{{ url_for('consultas.ver_coordinacion') }}">Coordinación</a>: lee de la vista <code>v_coordinacion_envio</code>.</li>
+      <li><a href="{{ url_for('empresas.listar') }}">Empresas</a>: INSERT, UPDATE y DELETE con mensajes del negocio.</li>
+      {% if es_operacion %}
+        <li><a href="{{ url_for('personas.listar') }}">Personas</a>: registro de destinatarios.</li>
+        <li><a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>: transacción envío + paquetes con COMMIT o ROLLBACK.</li>
+      {% else %}
+        <li class="apagado">Personas y Registrar envío solo aparecen con el perfil de Operación.</li>
+      {% endif %}
+    </ul>
+  </section>
+{% endblock %}
