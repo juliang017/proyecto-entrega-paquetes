@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Entregas del envío {{ id_envio|corto }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('vistas.ver_coordinacion') }}">← Coordinación</a></p>
+  <h1>Direcciones de entrega del envío <code>{{ id_envio|corto }}</code></h1>
+  <p class="nota">Lee de la vista <code>v_detalle_direccion_paquete</code>. Permiso: <code>rol_conductor</code>.</p>
+
+  {% if filas %}
+    <table class="datos">
+      <thead>
+        <tr><th>Paquete</th><th>Descripción</th><th>Frágil</th><th>Dirección</th>
+            <th>Edificio</th><th>Destino</th><th>Unidad</th><th>Localidad</th><th>Observación</th></tr>
+      </thead>
+      <tbody>
+        {% for f in filas %}
+          <tr>
+            <td title="{{ f.id_paquete }}"><code>{{ f.id_paquete|corto }}</code></td>
+            <td>{{ f.descripcion or '—' }}</td>
+            <td>{{ f.es_fragil|si_no }}</td>
+            <td>
+              {{ f.tipo_via }} {{ f.numero_via }}{{ f.letra_via or '' }}{% if f.es_bis %} Bis{% endif %}
+              {{ f.cuadrante_via or '' }} # {{ f.numero_cruce }}{{ f.letra_cruce or '' }}-{{ f.numero_placa or '' }}
+              {{ f.cuadrante_cruce or '' }}
+            </td>
+            <td>{{ f.agrupacion_edificio }}</td>
+            <td>{{ f.tipo_destino }}</td>
+            <td>{{ f.unidad_privada }}</td>
+            <td>{{ f.localidad_destino }}</td>
+            <td>{{ f.observacion_paquete or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio">Este envío no tiene paquetes.</p>
+  {% endif %}
+{% endblock %}

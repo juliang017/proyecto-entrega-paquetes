@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Envío {{ envio.id_envio|corto }}{% endblock %}
+{% block contenido %}
+  <h1>Envío <code>{{ envio.id_envio|corto }}</code></h1>
+
+  <section class="tarjeta">
+    <table class="datos compacta">
+      <tr><th>Id completo</th><td><code>{{ envio.id_envio }}</code></td></tr>
+      <tr><th>Estado</th><td>{{ envio.estado }}
+        {% if envio.estado in ('Recogido', 'En tránsito') %}
+          {% with id_envio_boton = envio.id_envio %}{% include "_boton_entrega.html" %}{% endwith %}
+        {% endif %}</td></tr>
+      <tr><th>Solicitud / recorrido / entrega</th>
+          <td>{{ envio.fecha_solicitud|fecha }} · {{ envio.fecha_recorrido|fecha }} · {{ envio.fecha_entrega|fecha }}</td></tr>
+      <tr><th>Costo</th><td>{{ envio.costo|moneda }}</td></tr>
+      <tr><th>Ruta</th><td>{{ envio.id_ruta }} ({{ envio.localidad }})</td></tr>
+      <tr><th>Vehículo</th><td>{{ envio.placa }} · {{ envio.tipo_vehiculo }} · capacidad {{ envio.capacidad_vehiculo }} kg</td></tr>
+      <tr><th>Conductor</th><td>{{ envio.conductor or 'Sin conductor' }}{% if envio.num_licencia %} ({{ envio.num_licencia }}){% endif %}</td></tr>
+      <tr><th>Observación</th><td>{{ envio.observacion or '—' }}</td></tr>
+    </table>
+  </section>
+
+  <h2>Paquetes ({{ paquetes|length }})</h2>
+  {% if paquetes %}
+    <table class="datos">
+      <thead>
+        <tr><th>Paquete</th><th>Descripción</th><th class="numero">Peso (kg)</th><th>Frágil</th>
+            <th>Destinatario</th><th>Teléfono</th>
+            <th>Empresa</th><th>Edificio</th><th>Unidad</th><th>Localidad</th></tr>
+      </thead>
+      <tbody>
+        {% for p in paquetes %}
+          <tr>
+            <td title="{{ p.id_paquete }}"><code>{{ p.id_paquete|corto }}</code></td>
+            <td>{{ p.descripcion or '—' }}</td>
+            <td class="numero">{{ p.peso }}</td>
+            <td>{{ p.es_fragil|si_no }}</td>
+            <td>{{ p.destinatario }}</td>
+            <td>{{ p.telefono or '—' }}</td>
+            <td>{{ p.empresa }}</td>
+            <td>{{ p.agrupacion_edificio }}</td>
+            <td>{{ p.unidad_privada }}</td>
+            <td>{{ p.localidad }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio">Este envío no tiene paquetes.</p>
+  {% endif %}
+{% endblock %}

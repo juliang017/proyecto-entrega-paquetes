@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Búsqueda{% endblock %}
+{% block contenido %}
+  <h1>Búsqueda de paquetes por destinatario</h1>
+  <p class="nota">Escriba el número de documento exacto o parte del nombre (por ejemplo «Apellido 1»).
+    Orden: envío más reciente primero; empates por descripción y luego por id del paquete.</p>
+
+  <form class="formulario en-linea" method="get" action="{{ url_for('consultas.buscar') }}">
+    <input type="search" name="q" value="{{ texto }}" maxlength="100" placeholder="Documento o nombre" autofocus>
+    <button type="submit">Buscar</button>
+  </form>
+
+  {% if resultados is not none %}
+    <p><strong>{{ resultados|length }}</strong> paquete(s) para «{{ texto }}».</p>
+    {% if resultados %}
+      <table class="datos">
+        <thead>
+          <tr><th>Fecha solicitud</th><th>Paquete</th><th>Descripción</th><th>Peso (kg)</th>
+              <th>Documento</th><th>Destinatario</th><th>Empresa</th><th>Estado envío</th><th>Envío</th></tr>
+        </thead>
+        <tbody>
+          {% for fila in resultados %}
+            <tr>
+              <td>{{ fila.fecha_solicitud|fecha }}</td>
+              <td title="{{ fila.id_paquete }}"><code>{{ fila.id_paquete|corto }}</code></td>
+              <td>{{ fila.descripcion or '—' }}</td>
+              <td class="numero">{{ fila.peso }}</td>
+              <td>{{ fila.num_documento }}</td>
+              <td>{{ fila.destinatario }}</td>
+              <td>{{ fila.empresa }}</td>
+              <td>{{ fila.estado or 'Sin envío' }}</td>
+              <td>{% if fila.id_envio %}<a href="{{ url_for('consultas.ver_envio', id_envio=fila.id_envio) }}">Ver</a>{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Botón «Registrar entrega» (UPDATE envio). Requiere `id_envio_boton`. #}
+<form method="post" action="{{ url_for('envios.registrar_entrega', id_envio=id_envio_boton) }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="volver" value="{{ request.full_path }}">
+  <button type="submit">Registrar entrega</button>
+</form>

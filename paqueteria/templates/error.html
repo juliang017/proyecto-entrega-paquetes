@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+  <div class="aviso error grande">
+    <h1>{{ titulo }}</h1>
+    <p>{{ mensaje }}</p>
+  </div>
+  <p><a href="javascript:history.back()">← Volver</a> · <a href="{{ url_for('inicio.inicio') }}">Ir al inicio</a></p>
+{% endblock %}

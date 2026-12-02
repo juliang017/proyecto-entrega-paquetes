@@ -119,3 +119,8 @@ GRANT INSERT, UPDATE  ON `dia_conductor`     TO 'rol_administrador_operativo';
 GRANT INSERT, UPDATE ON `empresa` TO `rol_admin`;
 GRANT INSERT, UPDATE ON `conductor` TO `rol_admin`;
 GRANT INSERT, UPDATE ON `vehiculo` TO `rol_admin`;
+
+-- Entrega final (requisito 8): ningún rol tenía DELETE. El administrador
+-- operativo puede eliminar destinatarios; si la persona tiene paquetes o es
+-- conductor, la llave foránea lo impide. Su correo y teléfono caen por CASCADE.
+GRANT DELETE ON `persona` TO 'rol_administrador_operativo';

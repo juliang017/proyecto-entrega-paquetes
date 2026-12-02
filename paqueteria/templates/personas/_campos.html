@@ -1,0 +1,14 @@
+{# Campos comunes de persona. Requiere `datos` (dict o formulario) y `tipos_documento`. #}
+<label>Tipo de documento
+  <select name="tipo_documento">
+    {% for t in tipos_documento %}
+      <option value="{{ t.abreviatura }}" {% if datos.get('tipo_documento') == t.abreviatura %}selected{% endif %}>
+        {{ t.abreviatura }} · {{ t.tipo_documento }}
+      </option>
+    {% endfor %}
+  </select>
+</label>
+<label>Primer nombre <input type="text" name="primer_nombre" value="{{ datos.get('primer_nombre') or '' }}"></label>
+<label>Segundo nombre <input type="text" name="segundo_nombre" value="{{ datos.get('segundo_nombre') or '' }}"></label>
+<label>Primer apellido <input type="text" name="primer_apellido" value="{{ datos.get('primer_apellido') or '' }}"></label>
+<label>Segundo apellido <input type="text" name="segundo_apellido" value="{{ datos.get('segundo_apellido') or '' }}"></label>

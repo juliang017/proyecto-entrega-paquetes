@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Conductor {{ conductor.num_licencia }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('consultas.ver_conductores') }}">← Conductores</a></p>
+  <h1>{{ conductor.conductor }}</h1>
+  <p>Licencia {{ conductor.num_licencia }} · Categoría {{ conductor.categoria_licencia }} · Estado {{ conductor.estado }}</p>
+
+  <p class="nota">vehiculo ⋈ envio ⋈ ruta ⟕ paquete. Los envíos sin paquetes aparecen con 0 (resaltados).</p>
+  {% if envios %}
+    <table class="datos">
+      <thead>
+        <tr><th>Fecha solicitud</th><th>Envío</th><th>Estado</th><th>Placa</th><th>Ruta</th><th>Localidad</th>
+            <th class="numero">Costo</th><th class="numero">Paquetes</th><th class="numero">Peso total (kg)</th></tr>
+      </thead>
+      <tbody>
+        {% for fila in envios %}
+          <tr class="{{ 'cero' if fila.paquetes == 0 }}">
+            <td>{{ fila.fecha_solicitud|fecha }}</td>
+            <td><a href="{{ url_for('consultas.ver_envio', id_envio=fila.id_envio) }}" title="{{ fila.id_envio }}"><code>{{ fila.id_envio|corto }}</code></a></td>
+            <td>{{ fila.estado }}</td>
+            <td>{{ fila.placa }}</td>
+            <td>{{ fila.id_ruta }}</td>
+            <td>{{ fila.localidad }}</td>
+            <td class="numero">{{ fila.costo|moneda }}</td>
+            <td class="numero">{{ fila.paquetes }}</td>
+            <td class="numero">{{ fila.peso_total }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio">Este conductor no tiene envíos registrados en sus vehículos.</p>
+  {% endif %}
+{% endblock %}

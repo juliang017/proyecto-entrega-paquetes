@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Editar persona{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('personas.listar') }}">← Personas</a></p>
+  <h1>Editar persona {{ persona.num_documento }} (UPDATE)</h1>
+
+  <form class="formulario" method="post" action="{{ url_for('personas.actualizar', num_documento=persona.num_documento) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Número de documento <input type="text" value="{{ persona.num_documento }}" disabled></label>
+    {% with datos = persona %}{% include "personas/_campos.html" %}{% endwith %}
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

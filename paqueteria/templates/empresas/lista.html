@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Empresas{% endblock %}
+{% block contenido %}
+  <h1>Empresas</h1>
+
+  <section class="tarjeta">
+    <h2>Registrar empresa (INSERT)</h2>
+    <p class="nota">La base valida el formato del NIT (CHECK), que la razón social no se repita (UNIQUE)
+      y que el NIT no exista (PRIMARY KEY). La página no valida antes a propósito.</p>
+    <form class="formulario" method="post" action="{{ url_for('empresas.crear') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>NIT <input type="text" name="nit" value="{{ formulario.get('nit', '') }}" placeholder="900123456-7"></label>
+      <label>Razón social <input type="text" name="razon_social" value="{{ formulario.get('razon_social', '') }}"></label>
+      <button type="submit">Registrar</button>
+    </form>
+  </section>
+
+  <p class="nota">No se ofrece eliminar empresas: ningún rol de la base tiene DELETE sobre <code>empresa</code>.</p>
+  <table class="datos">
+    <thead><tr><th>NIT</th><th>Razón social</th><th class="numero">Paquetes</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for e in empresas %}
+        <tr class="{{ 'cero' if e.paquetes == 0 }}">
+          <td>{{ e.nit }}</td>
+          <td>{{ e.razon_social }}</td>
+          <td class="numero">{{ e.paquetes }}</td>
+          <td class="acciones">
+            <a href="{{ url_for('empresas.editar', nit=e.nit) }}">Editar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

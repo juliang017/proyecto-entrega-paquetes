@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Envío de paquetes{% endblock %} · Envío de paquetes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <a class="marca" href="{{ url_for('inicio.inicio') }}">📦 Envío de paquetes</a>
+
+    {# Requisito 7: el perfil se escoge en la página; cambia el usuario de MySQL. #}
+    <form class="selector-perfil" method="post" action="{{ url_for('inicio.seleccionar_perfil') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <label for="perfil">Usuario:</label>
+      <select id="perfil" name="perfil" onchange="this.form.submit()">
+        {% for clave, datos in perfiles.items() %}
+          <option value="{{ clave }}" {% if clave == perfil %}selected{% endif %}>{{ datos.nombre }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">Cambiar</button></noscript>
+      <span class="insignia {{ perfil }}">{{ perfiles[perfil].nombre }}</span>
+    </form>
+  </header>
+
+  {# Cada perfil ve el menú que corresponde a los permisos de sus roles.
+     Si entra por la URL a otra pantalla, la base rechaza la consulta. #}
+  <nav class="menu">
+    {% if es_operacion %}
+      <a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>
+      <a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>
+      <a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>
+      <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
+      <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa (vista)</a>
+      <a href="{{ url_for('empresas.listar') }}">Empresas</a>
+      <a href="{{ url_for('personas.listar') }}">Personas</a>
+      <a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>
+    {% else %}
+      <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación (vista)</a>
+    {% endif %}
+  </nav>
+
+  <main class="contenido">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <div class="aviso {{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">Bases de Datos 26140 · Proyecto final · MySQL + Python + Flask</footer>
+</body>
+</html>

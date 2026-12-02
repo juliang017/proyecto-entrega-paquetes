@@ -1,0 +1,8 @@
+{# La página NO bloquea la escritura al perfil de consulta: es la base de
+   datos la que la rechaza (requisito 7). #}
+{% if not es_operacion %}
+  <div class="aviso info">
+    Está usando el perfil de <strong>Consulta</strong> (<code>rol_conductor</code>). Puede pulsar
+    «Registrar entrega», pero la base de datos rechazará el UPDATE: ese rol solo tiene SELECT sobre las vistas.
+  </div>
+{% endif %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Detalle de conductores{% endblock %}
+{% block contenido %}
+  <h1>Conductores y envíos entregados</h1>
+  <p class="nota">conductor ⋈ persona ⟕ vehiculo ⟕ envio. Gracias al LEFT JOIN, los conductores sin
+    entregas aparecen con <strong>0</strong> (resaltados). Orden: menos entregas primero; empates por licencia.</p>
+
+  <table class="datos">
+    <thead>
+      <tr><th>Licencia</th><th>Conductor</th><th>Estado</th><th>Categoría</th>
+          <th class="numero">Vehículos</th><th class="numero">Envíos entregados</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for fila in conductores %}
+        <tr class="{{ 'cero' if fila.envios_entregados == 0 }}">
+          <td>{{ fila.num_licencia }}</td>
+          <td>{{ fila.conductor }}</td>
+          <td>{{ fila.estado }}</td>
+          <td>{{ fila.categoria_licencia }}</td>
+          <td class="numero">{{ fila.vehiculos }}</td>
+          <td class="numero">{{ fila.envios_entregados }}</td>
+          <td><a href="{{ url_for('consultas.ver_conductor', num_licencia=fila.num_licencia) }}">Ver envíos</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

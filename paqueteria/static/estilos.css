@@ -1,0 +1,58 @@
+/* Estilos mínimos: lo que se califica es cómo la página habla con la base. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; background: #f5f7fa; }
+code { background: #e4e7eb; padding: 0 .25em; border-radius: 3px; font-size: .9em; }
+h1 { font-size: 1.5rem; margin-top: 0; }
+h2 { font-size: 1.15rem; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: #102a43; color: #fff; }
+.marca { color: #fff; font-weight: 700; text-decoration: none; }
+.selector-perfil { display: flex; gap: .5rem; align-items: center; }
+.insignia { padding: .15rem .6rem; border-radius: 1rem; font-size: .8rem; font-weight: 600; }
+.insignia.consulta { background: #9fb3c8; color: #102a43; }
+.insignia.operacion { background: #f0b429; color: #102a43; }
+
+.menu { display: flex; flex-wrap: wrap; gap: 1rem; padding: .6rem 1.5rem; background: #243b53; }
+.menu a { color: #d9e2ec; text-decoration: none; }
+.menu a:hover { color: #fff; text-decoration: underline; }
+
+.contenido { max-width: 1200px; margin: 1.5rem auto; padding: 0 1.5rem; }
+.pie { text-align: center; color: #829ab1; font-size: .8rem; padding: 2rem 0; }
+
+.tarjeta { background: #fff; border: 1px solid #d9e2ec; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.nota { color: #52606d; font-size: .9rem; }
+.vacio { color: #52606d; font-style: italic; }
+.apagado { color: #9aa5b1; }
+.cifra { font-size: 2.2rem; font-weight: 700; margin: .25rem 0; color: #102a43; }
+
+.aviso { padding: .75rem 1rem; border-radius: 4px; margin-bottom: 1rem; border-left: 4px solid; }
+.aviso.exito { background: #e3f9e5; border-color: #31b237; }
+.aviso.error { background: #ffe3e3; border-color: #e12d39; }
+.aviso.info { background: #e6f6ff; border-color: #2186eb; }
+.aviso.grande h1 { margin-bottom: .5rem; }
+
+table.datos { width: 100%; border-collapse: collapse; background: #fff; font-size: .9rem; }
+table.datos th, table.datos td { padding: .45rem .6rem; border-bottom: 1px solid #e4e7eb; text-align: left; vertical-align: top; }
+table.datos thead th { background: #f0f4f8; }
+table.datos.compacta { width: auto; }
+table.datos.compacta th { padding-right: 1.5rem; }
+td.numero, th.numero { text-align: right; }
+tr.cero td { background: #fffbea; }
+
+.formulario { display: grid; gap: .6rem; max-width: 720px; }
+.formulario.en-linea { display: flex; gap: .5rem; align-items: center; max-width: none; margin-bottom: 1rem; }
+.formulario label { display: grid; gap: .2rem; font-size: .9rem; }
+.formulario label.casilla { display: flex; gap: .5rem; align-items: center; }
+.formulario fieldset { border: 1px solid #d9e2ec; border-radius: 6px; padding: .75rem 1rem; display: grid; gap: .5rem; background: #fff; }
+input[type=text], input[type=search], input[type=number], select { padding: .4rem .5rem; border: 1px solid #bcccdc; border-radius: 4px; font: inherit; }
+button { padding: .45rem 1rem; border: 0; border-radius: 4px; background: #2186eb; color: #fff; font: inherit; cursor: pointer; }
+button:hover { background: #1366c2; }
+button.peligro { background: #e12d39; padding: .25rem .6rem; }
+.acciones { display: flex; gap: .75rem; align-items: center; }
+.acciones form { margin: 0; }
+.demostracion { background: #fff3c4; padding: .5rem .75rem; border-radius: 4px; }
+
+.resultado.exito { border-left: 4px solid #31b237; }
+.resultado.error { border-left: 4px solid #e12d39; }
+.pasos li.ok::marker { color: #31b237; }
+.pasos li.fallo { color: #cf1124; font-weight: 600; }
