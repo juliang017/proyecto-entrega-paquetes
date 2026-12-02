@@ -33,12 +33,12 @@
       <a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>
       <a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>
       <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
-      <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa (vista)</a>
+      <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa</a>
       <a href="{{ url_for('empresas.listar') }}">Empresas</a>
       <a href="{{ url_for('personas.listar') }}">Personas</a>
       <a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>
     {% else %}
-      <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación (vista)</a>
+      <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación</a>
     {% endif %}
   </nav>
 
@@ -52,6 +52,5 @@
     {% block contenido %}{% endblock %}
   </main>
 
-  <footer class="pie">Bases de Datos 26140 · Proyecto final · MySQL + Python + Flask</footer>
 </body>
 </html>

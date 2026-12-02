@@ -4,43 +4,13 @@
   <h1>Reportes</h1>
 
   <section class="tarjeta">
-    <h2>¿Qué porcentaje de los envíos ya fue entregado?</h2>
+    <h2>Envíos entregados</h2>
     {% set total = entregados.total_envios %}
     <p class="cifra">{{ entregados.porcentaje_entregados if entregados.porcentaje_entregados is not none else 0 }} %</p>
     <p>
       <strong>{{ entregados.envios_entregados }}</strong> envíos en estado «Entregado»
       ÷ <strong>{{ total }}</strong> envíos registrados.
     </p>
-    <p class="nota"><strong>Denominador:</strong> todos los envíos de la tabla <code>envio</code>
-      ({{ total }}), en cualquier estado: Pendiente, Recogido, En tránsito, Entregado y Cancelado.</p>
-  </section>
-
-  <section class="tarjeta">
-    <h2>¿Qué empresas tienen más de {{ minimo }} paquete(s) pendiente(s) de envío?</h2>
-    <p class="nota">GROUP BY empresa · HAVING COUNT(paquetes en envíos «Pendiente») &gt; N.
-      Sirve para consolidar recogidas de una misma empresa.</p>
-    <form class="formulario en-linea" method="get" action="{{ url_for('consultas.ver_reportes') }}">
-      <label for="minimo">N =</label>
-      <input id="minimo" type="number" name="minimo" min="0" max="1000" value="{{ minimo }}">
-      <button type="submit">Actualizar</button>
-    </form>
-    {% if con_pendientes %}
-      <table class="datos">
-        <thead><tr><th>NIT</th><th>Razón social</th><th class="numero">Paquetes pendientes</th></tr></thead>
-        <tbody>
-          {% for fila in con_pendientes %}
-            <tr><td>{{ fila.nit }}</td><td>{{ fila.razon_social }}</td><td class="numero">{{ fila.paquetes_pendientes }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p class="vacio">Ninguna empresa tiene más de {{ minimo }} paquete(s) pendiente(s).</p>
-    {% endif %}
-  </section>
-
-  <section class="tarjeta">
-    <h2>¿Cuántos envíos se han hecho por ruta y cuántos vehículos distintos las cubren?</h2>
-    <p class="nota">GROUP BY ruta. Orden: más envíos primero; empates por id de ruta.</p>
     <table class="datos">
       <thead><tr><th>Ruta</th><th>Localidad</th><th class="numero">Envíos</th><th class="numero">Vehículos distintos</th></tr></thead>
       <tbody>

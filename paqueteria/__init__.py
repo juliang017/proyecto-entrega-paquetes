@@ -81,7 +81,7 @@ def _registrar_manejadores(app):
     @app.errorhandler(ErrorBaseDatos)
     def error_base(error):
         codigo = 403 if error.tipo == "permiso" else 400
-        return render_template("error.html", titulo="La base rechazó la operación",
+        return render_template("error.html", titulo="No se pudo completar la operación",
                                mensaje=error.mensaje), codigo
 
     @app.errorhandler(400)

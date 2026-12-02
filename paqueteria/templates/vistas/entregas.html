@@ -3,7 +3,6 @@
 {% block contenido %}
   <p><a href="{{ url_for('vistas.ver_coordinacion') }}">← Coordinación</a></p>
   <h1>Direcciones de entrega del envío <code>{{ id_envio|corto }}</code></h1>
-  <p class="nota">Lee de la vista <code>v_detalle_direccion_paquete</code>. Permiso: <code>rol_conductor</code>.</p>
 
   {% if filas %}
     <table class="datos">

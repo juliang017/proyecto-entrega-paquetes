@@ -4,8 +4,6 @@
   <p><a href="{{ url_for('consultas.ver_conductores') }}">← Conductores</a></p>
   <h1>{{ conductor.conductor }}</h1>
   <p>Licencia {{ conductor.num_licencia }} · Categoría {{ conductor.categoria_licencia }} · Estado {{ conductor.estado }}</p>
-
-  <p class="nota">vehiculo ⋈ envio ⋈ ruta ⟕ paquete. Los envíos sin paquetes aparecen con 0 (resaltados).</p>
   {% if envios %}
     <table class="datos">
       <thead>

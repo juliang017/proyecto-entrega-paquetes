@@ -92,5 +92,4 @@ def _mostrar_formulario(formulario, resultado=None):
         empresas=catalogos.empresas(bd),
         personas=catalogos.personas(bd),
         direcciones=catalogos.direcciones(bd),
-        estados_permitidos=envio.ESTADOS_VEHICULO_PERMITIDOS,
     )

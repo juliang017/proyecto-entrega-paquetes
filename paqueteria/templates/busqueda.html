@@ -2,8 +2,7 @@
 {% block titulo %}Búsqueda{% endblock %}
 {% block contenido %}
   <h1>Búsqueda de paquetes por destinatario</h1>
-  <p class="nota">Escriba el número de documento exacto o parte del nombre (por ejemplo «Apellido 1»).
-    Orden: envío más reciente primero; empates por descripción y luego por id del paquete.</p>
+  <p class="nota">Busque por número de documento o por nombre del destinatario.</p>
 
   <form class="formulario en-linea" method="get" action="{{ url_for('consultas.buscar') }}">
     <input type="search" name="q" value="{{ texto }}" maxlength="100" placeholder="Documento o nombre" autofocus>

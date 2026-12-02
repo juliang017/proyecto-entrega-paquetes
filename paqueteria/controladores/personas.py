@@ -27,7 +27,7 @@ def crear():
     try:
         filas = persona.insertar(obtener_bd(), request.form)
     except ErrorAplicacion as error:
-        flash(f"{error.mensaje} No se guardó nada (ROLLBACK).", "error")
+        flash(f"{error.mensaje} No se guardó ningún dato.", "error")
         return _mostrar_lista(request.form), 400
     flash(
         "Persona registrada. Filas afectadas: "

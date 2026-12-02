@@ -97,7 +97,7 @@ def obtener_configuracion():
         clave_secreta=clave_secreta,
         host=os.getenv("DB_HOST", "localhost"),
         puerto=int(os.getenv("DB_PORT", "3306")),
-        base=os.getenv("DB_NAME", "envios_paquetes"),
+        base=os.getenv("DB_NAME", "sistemaenvios"),
         # Segundos que se espera a la base antes de decir que no responde.
         tiempo_espera=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
     )

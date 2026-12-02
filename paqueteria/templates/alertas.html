@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block titulo %}Alertas{% endblock %}
 {% block contenido %}
-  <h1>Alertas para el negocio</h1>
+  <h1>Alertas</h1>
 
   <section class="tarjeta">
     <h2>⚠ Empresas que no han registrado ningún paquete ({{ empresas_sin_paquetes|length }})</h2>
-    <p class="nota">NOT EXISTS (paquete de la empresa). Clientes creados que aún no usan el servicio: contactarlos para su primer envío.</p>
+    <p class="nota">Clientes registrados que todavía no han enviado paquetes.</p>
     {% if empresas_sin_paquetes %}
       <table class="datos">
         <thead><tr><th>NIT</th><th>Razón social</th></tr></thead>
@@ -22,7 +22,7 @@
 
   <section class="tarjeta">
     <h2>⚠ Envíos no cancelados sin ningún paquete ({{ envios_sin_paquetes|length }})</h2>
-    <p class="nota">NOT EXISTS (paquete del envío). Un envío cobrado o entregado sin paquetes es un error de registro que hay que revisar.</p>
+    <p class="nota">Envíos registrados que no tienen paquetes asociados.</p>
     {% if envios_sin_paquetes %}
       <table class="datos">
         <thead><tr><th>Fecha solicitud</th><th>Envío</th><th>Estado</th><th>Vehículo</th><th>Ruta</th><th class="numero">Costo</th></tr></thead>
@@ -44,7 +44,7 @@
 
   <section class="tarjeta">
     <h2>⚠ Envíos más caros que el promedio de su ruta ({{ sobre_promedio|length }})</h2>
-    <p class="nota">Subconsulta correlacionada: costo &gt; AVG(costo) de los envíos de la misma ruta. Revisar si la tarifa está bien aplicada.</p>
+    <p class="nota">Envíos cuyo costo supera el promedio de los envíos de su misma ruta.</p>
     {% if sobre_promedio %}
       <table class="datos">
         <thead><tr><th>Ruta</th><th>Envío</th><th class="numero">Costo</th><th class="numero">Promedio de la ruta</th></tr></thead>

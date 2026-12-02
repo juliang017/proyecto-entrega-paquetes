@@ -180,7 +180,7 @@ def registrar_envio_con_paquetes(bd, envio, paquetes, forzar_fallo=False):
 
             fila = validar_regla_vehiculo(tx, envio.get("vehiculo"))
             resultado.paso(
-                f"Regla del negocio (aplicación): vehículo {fila['placa']} "
+                f"Validación: vehículo {fila['placa']} "
                 f"«{fila['estado_vehiculo']}», conductor «{fila['estado_conductor']}»"
             )
 

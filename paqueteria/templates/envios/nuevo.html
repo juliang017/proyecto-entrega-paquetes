@@ -1,50 +1,46 @@
 {% extends "base.html" %}
 {% block titulo %}Registrar envío{% endblock %}
 {% block contenido %}
-  <h1>Registrar envío con sus paquetes (transacción)</h1>
+  <h1>Registrar envío</h1>
 
   {% if resultado %}
     <section class="tarjeta resultado {{ 'exito' if resultado.exito else 'error' }}">
-      <h2>{{ 'Transacción confirmada' if resultado.exito else 'La transacción no se completó' }}</h2>
+      <h2>{{ 'Envío registrado' if resultado.exito else 'No se pudo registrar el envío' }}</h2>
       <p>{{ resultado.mensaje }}</p>
-      <p><strong>Final:</strong> {{ resultado.estado_final }}</p>
+      {% if resultado.exito %}
+        <p><a href="{{ url_for('consultas.ver_envio', id_envio=resultado.id_envio) }}">Ver el envío registrado</a></p>
+      {% else %}
+        <p>No se guardó ningún dato.</p>
+      {% endif %}
 
-      <h3>Pasos ejecutados</h3>
+      <details class="detalle-operacion">
+      <summary>Detalle de la operación</summary>
+      <p><strong>Resultado:</strong> {{ resultado.estado_final }}</p>
+      <h3>Pasos</h3>
       <ol class="pasos">
         {% for paso in resultado.pasos %}
           <li class="{{ 'ok' if paso.ok else 'fallo' }}">{{ paso.descripcion }}</li>
         {% endfor %}
       </ol>
 
-      <h3>Filas en las tablas</h3>
+      <h3>Registros</h3>
       <table class="datos compacta">
-        <thead><tr><th>Tabla</th><th class="numero">Antes</th><th class="numero">Después</th></tr></thead>
+        <thead><tr><th></th><th class="numero">Antes</th><th class="numero">Después</th></tr></thead>
         <tbody>
-          <tr><td>envio</td><td class="numero">{{ resultado.conteo_antes.envios }}</td><td class="numero">{{ resultado.conteo_despues.envios }}</td></tr>
-          <tr><td>paquete</td><td class="numero">{{ resultado.conteo_antes.paquetes }}</td><td class="numero">{{ resultado.conteo_despues.paquetes }}</td></tr>
+          <tr><td>Envíos</td><td class="numero">{{ resultado.conteo_antes.envios }}</td><td class="numero">{{ resultado.conteo_despues.envios }}</td></tr>
+          <tr><td>Paquetes</td><td class="numero">{{ resultado.conteo_antes.paquetes }}</td><td class="numero">{{ resultado.conteo_despues.paquetes }}</td></tr>
         </tbody>
       </table>
-      {% if resultado.exito %}
-        <p><a href="{{ url_for('consultas.ver_envio', id_envio=resultado.id_envio) }}">Ver el envío registrado</a></p>
-      {% else %}
-        <p class="nota">Los conteos no cambian: no quedó nada a medias.</p>
-      {% endif %}
+      </details>
     </section>
   {% endif %}
 
-  <section class="tarjeta">
-    <h2>Regla del negocio que hace cumplir la aplicación</h2>
-    <p>Un envío solo se programa en un vehículo en estado {{ estados_permitidos|join(', ') }} y cuyo conductor esté
-      <strong>Activo</strong>, y debe llevar al menos un paquete. El esquema no lo puede exigir con un CHECK porque
-      depende de otras tablas. Además, el trigger del esquema rechaza paquetes de otra localidad o que superen la
-      capacidad del vehículo.</p>
-  </section>
 
   <form class="formulario" method="post" action="{{ url_for('envios.registrar') }}">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
     <fieldset>
-      <legend>Envío (estado inicial: Pendiente)</legend>
+      <legend>Envío</legend>
       <label>Ruta
         <select name="id_ruta">
           {% for r in rutas %}
@@ -103,7 +99,7 @@
 
     <label class="casilla demostracion">
       <input type="checkbox" name="forzar_fallo" value="si">
-      Forzar un fallo a la mitad (después de insertar el envío y el primer paquete) para demostrar el ROLLBACK
+      Simular un fallo durante el registro
     </label>
 
     <button type="submit">Registrar envío</button>
