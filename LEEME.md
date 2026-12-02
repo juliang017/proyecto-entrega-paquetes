@@ -78,7 +78,8 @@ python pruebas/demo_inyeccion_sql.py
 
 Imprime la misma búsqueda armada por concatenación (devuelve todos los
 paquetes con la entrada `' OR '1'='1`) y como sentencia preparada (no devuelve
-nada). Este archivo no es parte del producto.
+nada). Usa el usuario de operación, porque `rol_conductor` no puede leer las
+tablas de la búsqueda. Este archivo no es parte del producto.
 
 ## Estructura (MVC)
 
@@ -100,41 +101,65 @@ pruebas/demo_inyeccion_sql.py Demostración del requisito 10 (fuera del producto
 Scripts/                      esquema, poblar, vistas y roles, consultas, pruebas, usuarios
 ```
 
+## Roles de la base (Scripts/vistas_esquema_5.sql)
+
+La aplicación usa solo los roles definidos en `vistas_esquema_5.sql`:
+
+| Perfil en la página | Usuario MySQL | Roles | Qué puede hacer |
+|---------------------|---------------|-------|-----------------|
+| Consulta | `app_consulta` | `rol_conductor` | Solo SELECT sobre `v_coordinacion_envio` y `v_detalle_direccion_paquete` |
+| Operación | `app_operacion` | `rol_administrador_operativo` + `rol_empresa` | SELECT sobre todas las tablas, gestión de envíos y destinatarios, INSERT de paquetes, SELECT sobre `v_paquete` |
+
+Al archivo solo se le agregó una línea, `GRANT DELETE ON persona TO
+rol_administrador_operativo`, porque ningún rol tenía DELETE y el requisito 8
+lo pide.
+
+Cada perfil ve un menú distinto. Si el perfil de consulta entra por la URL a
+una pantalla de operación, MySQL rechaza el SELECT (error 1142) y la página lo
+explica.
+
 ## Dónde está cada requisito
 
-| # | Requisito | Pantalla | Código |
-|---|-----------|----------|--------|
-| 1 | Conexión y capa de datos | Inicio (muestra usuario, roles; avisa si la base no responde) | `datos/conexion.py`, `config.py` |
-| 2 | Búsqueda | Búsqueda | `modelos/busqueda.py` |
-| 3 | Reportes | Reportes | `modelos/reportes.py` (consultas 3, 4 y 5 de `Consultas_5.sql`) |
-| 4 | Detalle | Detalle → Ver envíos → envío | `modelos/detalle.py` |
-| 5 | Alertas | Alertas | `modelos/alertas.py` |
-| 6 | Vista | Coordinación (vista) | `modelos/coordinacion.py` lee `v_coordinacion_envio` |
-| 7 | Dos roles | Selector de usuario | `config.py`, `sesion.py`, `Scripts/vistas_esquema_5.sql`, `Scripts/usuarios_app_5.sql` |
-| 8 | Formularios y excepciones | Empresas, Personas | `modelos/empresa.py`, `modelos/persona.py`, `datos/traductor_errores.py` |
-| 9 | Transacción | Registrar envío | `modelos/envio.py` |
+| # | Requisito | Pantalla (perfil) | Código |
+|---|-----------|-------------------|--------|
+| 1 | Conexión y capa de datos | Inicio (ambos): usuario y roles activos; avisa si la base no responde | `datos/conexion.py`, `config.py` |
+| 2 | Búsqueda | Búsqueda (operación) | `modelos/busqueda.py` |
+| 3 | Reportes | Reportes (operación) | `modelos/reportes.py` (consultas 3, 4 y 5 de `Consultas_5.sql`) |
+| 4 | Detalle | Detalle → Ver envíos → envío (operación) | `modelos/detalle.py` |
+| 5 | Alertas | Alertas (operación) | `modelos/alertas.py` |
+| 6 | Vistas | Coordinación y Entregas (consulta); Paquetes por empresa (operación) | `modelos/vistas.py` |
+| 7 | Dos roles | Selector de usuario; botón «Registrar entrega» | `config.py`, `sesion.py`, `Scripts/usuarios_app_5.sql` |
+| 8 | Formularios y excepciones | Personas, Registrar entrega, Registrar envío (operación) | `modelos/persona.py`, `modelos/envio.py`, `datos/traductor_errores.py` |
+| 9 | Transacción | Registrar envío (operación) | `modelos/envio.py` |
 | 10 | Inyección SQL | — | Todos los cursores con `prepared=True`; `pruebas/demo_inyeccion_sql.py` |
 
 ## Guion de pruebas para la sustentación
 
 1. **Base caída**: detenga el servicio de MySQL y recargue cualquier página:
    aparece «La base de datos no responde…» y la aplicación sigue en pie.
-2. **Rol de consulta rechazado**: con el usuario *Consulta*, en Empresas intente
-   registrar una empresa. La base responde con error 1142 y la página dice que
-   el usuario no tiene permiso.
-3. **UNIQUE**: con *Operación*, registre la razón social `Empresa 1` con NIT
-   `900000099-9`.
-4. **CHECK**: registre el NIT `123` con cualquier razón social.
-5. **Foránea**: elimine `Empresa 1` (tiene paquetes). Eliminar `Empresa 9` sí
-   funciona (no tiene paquetes) y la página dice «Filas afectadas: 1».
-6. **Transacción con COMMIT**: en Registrar envío escoja `RUTA-01 · Bosa`,
+2. **Rol de consulta rechazado**: con el usuario *Consulta*, en Coordinación
+   pulse «Registrar entrega» en un envío Recogido o En tránsito. MySQL responde
+   con el error 1142 (rol_conductor no tiene UPDATE sobre envio) y la página
+   dice que el usuario no tiene permiso. Con *Operación*, el mismo botón en el
+   detalle del envío funciona y dice «Filas afectadas: 1».
+3. **INSERT + UNIQUE**: con *Operación*, en Personas registre el documento
+   `2000000001` con el teléfono `3000000001` (ya existe). La base lo rechaza
+   por UNIQUE y no queda nada guardado. Con el teléfono `3009999999` queda
+   registrada: «persona 1, correo 1, teléfono 1».
+4. **UPDATE**: edite el nombre de esa persona: «Filas afectadas: 1».
+5. **DELETE + foránea**: elimine `1000000010` (es destinatario de paquetes):
+   la llave foránea lo impide. Eliminar la persona creada en el paso 3 sí
+   funciona: «Filas afectadas: 1».
+6. **CHECK**: en Registrar envío escriba el costo `-100`: lo rechaza
+   `envio_costo_check` y la transacción hace ROLLBACK.
+7. **Transacción con COMMIT**: en Registrar envío escoja `RUTA-01 · Bosa`,
    vehículo `ABC005` (Disponible, conductor Activo), costo `12000` y un paquete
    de 2 kg con una dirección del grupo **Bosa**.
-7. **Fallo a la mitad**: repita el paso 6 con dos paquetes y marque
+8. **Fallo a la mitad**: repita el paso 7 con dos paquetes y marque
    «Forzar un fallo». Los conteos de `envio` y `paquete` quedan iguales.
    También falla de forma natural si el segundo paquete va a otra localidad
    (lo rechaza el trigger del esquema).
-8. **Regla del negocio de la aplicación**: escoja el vehículo `ABC003`
+9. **Regla del negocio de la aplicación**: escoja el vehículo `ABC003`
    (Mantenimiento) o `ABC004` (conductor Suspendido).
 
 Para dejar los datos como al inicio, vuelva a correr `Scripts/poblar_5.sql`.

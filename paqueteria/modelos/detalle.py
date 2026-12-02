@@ -1,5 +1,8 @@
 """Pantallas de detalle (requisito 4): joins de tres o más tablas y LEFT JOIN.
 
+Leen tablas base, así que solo funcionan con el perfil de operación
+(rol_administrador_operativo tiene SELECT sobre todas las tablas).
+
 * ``conductores_con_entregas`` (Consultas_5.sql, consulta 7): conductor ⋈
   persona ⟕ vehiculo ⟕ envio. Con LEFT JOIN, el conductor sin entregas
   aparece con 0 en vez de desaparecer.
@@ -79,28 +82,9 @@ SQL_ENVIO = """
     WHERE e.id = %s
 """
 
-# Perfil de consulta: sin datos de contacto (rol_consulta no tiene SELECT
-# sobre telefono ni correo).
+# Incluye el teléfono principal del destinatario (LEFT JOIN: si no tiene,
+# el paquete igual aparece).
 SQL_PAQUETES_DE_ENVIO = """
-    SELECT p.id AS id_paquete,
-           p.descripcion,
-           p.peso,
-           p.es_fragil,
-           CONCAT_WS(' ', per.primer_nombre, per.primer_apellido) AS destinatario,
-           emp.razon_social AS empresa,
-           d.agrupacion_edificio,
-           d.unidad_privada,
-           d.localidad
-    FROM paquete p
-    INNER JOIN persona per   ON per.num_documento = p.destinatario
-    INNER JOIN empresa emp   ON emp.nit = p.empresa
-    INNER JOIN direccion d   ON d.id = p.direccion
-    WHERE p.envio = %s
-    ORDER BY p.descripcion ASC, p.id ASC
-"""
-
-# Perfil de operación: además ve el teléfono principal del destinatario.
-SQL_PAQUETES_DE_ENVIO_CON_CONTACTO = """
     SELECT p.id AS id_paquete,
            p.descripcion,
            p.peso,
@@ -137,7 +121,5 @@ def envio(bd, id_envio):
     return bd.consultar_uno(SQL_ENVIO, (id_envio,))
 
 
-def paquetes_de_envio(bd, id_envio, con_contacto=False):
-    """Paquetes del envío. ``con_contacto`` solo se usa con el perfil de operación."""
-    sql = SQL_PAQUETES_DE_ENVIO_CON_CONTACTO if con_contacto else SQL_PAQUETES_DE_ENVIO
-    return bd.consultar(sql, (id_envio,))
+def paquetes_de_envio(bd, id_envio):
+    return bd.consultar(SQL_PAQUETES_DE_ENVIO, (id_envio,))

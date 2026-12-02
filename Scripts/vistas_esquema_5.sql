@@ -120,58 +120,7 @@ GRANT INSERT, UPDATE ON `telefono` TO 'rol_administrador_operativo';
 GRANT UPDATE (`estado`) ON `conductor` TO 'rol_administrador_operativo';
 GRANT INSERT, UPDATE ON `vehiculo` TO 'rol_administrador_operativo';
 
--- =====================================================================
--- Roles usados por la aplicación web (entrega final, requisito 7)
--- =====================================================================
--- La aplicación usa dos usuarios fijos (ver usuarios_app_5.sql):
---   * app_consulta  -> rol_consulta                 (solo lectura)
---   * app_operacion -> rol_administrador_operativo  (lectura y escritura)
--- Si el usuario de consulta intenta escribir, MySQL responde con el error
--- 1142 (command denied): lo rechaza la base, no solo la página.
-
--- Consulta: lee tablas y vistas, pero no los datos de contacto (correo,
--- telefono). No tiene INSERT, UPDATE ni DELETE sobre nada.
-CREATE ROLE IF NOT EXISTS 'rol_consulta';
-
-GRANT SELECT ON `persona` TO 'rol_consulta';
-GRANT SELECT ON `empresa` TO 'rol_consulta';
-GRANT SELECT ON `tipo_documento` TO 'rol_consulta';
-GRANT SELECT ON `categoria_licencia` TO 'rol_consulta';
-GRANT SELECT ON `estado_envio` TO 'rol_consulta';
-GRANT SELECT ON `marca_vehiculo` TO 'rol_consulta';
-GRANT SELECT ON `estado_vehiculo` TO 'rol_consulta';
-GRANT SELECT ON `tipo_vehiculo` TO 'rol_consulta';
-GRANT SELECT ON `estado_conductor` TO 'rol_consulta';
-GRANT SELECT ON `vehiculo` TO 'rol_consulta';
-GRANT SELECT ON `conductor` TO 'rol_consulta';
-GRANT SELECT ON `horario_conductor` TO 'rol_consulta';
-GRANT SELECT ON `dia_conductor` TO 'rol_consulta';
-GRANT SELECT ON `tipo_via` TO 'rol_consulta';
-GRANT SELECT ON `cuadrante_via` TO 'rol_consulta';
-GRANT SELECT ON `direccion_general` TO 'rol_consulta';
-GRANT SELECT ON `direccion` TO 'rol_consulta';
-GRANT SELECT ON `paquete` TO 'rol_consulta';
-GRANT SELECT ON `envio` TO 'rol_consulta';
-GRANT SELECT ON `agrupacion_edificio` TO 'rol_consulta';
-GRANT SELECT ON `tipo_destino` TO 'rol_consulta';
-GRANT SELECT ON `localidad` TO 'rol_consulta';
-GRANT SELECT ON `ruta` TO 'rol_consulta';
-GRANT SELECT ON `v_paquete` TO 'rol_consulta';
-GRANT SELECT ON `v_coordinacion_envio` TO 'rol_consulta';
-GRANT SELECT ON `v_actualizar_envio` TO 'rol_consulta';
-GRANT SELECT ON `v_detalle_direccion_paquete` TO 'rol_consulta';
-
--- Operación: permisos que la aplicación necesita además de los de arriba.
---   * empresa: INSERT, UPDATE y DELETE (formularios del requisito 8).
---   * persona: DELETE (el INSERT y UPDATE ya estaban concedidos).
---   * paquete: INSERT (transacción envío + paquetes del requisito 9).
---   * vistas: SELECT (pantalla del requisito 6).
--- Los ON DELETE CASCADE de correo y telefono los ejecuta InnoDB al borrar
--- la empresa o la persona.
-GRANT INSERT, UPDATE, DELETE ON `empresa` TO 'rol_administrador_operativo';
+-- Entrega final (requisito 8): ningún rol tenía DELETE. El administrador
+-- operativo puede eliminar destinatarios; si la persona tiene paquetes o es
+-- conductor, la llave foránea lo impide. Su correo y teléfono caen por CASCADE.
 GRANT DELETE ON `persona` TO 'rol_administrador_operativo';
-GRANT INSERT ON `paquete` TO 'rol_administrador_operativo';
-GRANT SELECT ON `v_paquete` TO 'rol_administrador_operativo';
-GRANT SELECT ON `v_coordinacion_envio` TO 'rol_administrador_operativo';
-GRANT SELECT ON `v_actualizar_envio` TO 'rol_administrador_operativo';
-GRANT SELECT ON `v_detalle_direccion_paquete` TO 'rol_administrador_operativo';

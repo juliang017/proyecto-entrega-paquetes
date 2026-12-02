@@ -25,17 +25,19 @@
     </form>
   </header>
 
+  {# Cada perfil ve el menú que corresponde a los permisos de sus roles.
+     Si entra por la URL a otra pantalla, la base rechaza la consulta. #}
   <nav class="menu">
-    <a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>
-    <a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>
-    <a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>
-    <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
-    <a href="{{ url_for('consultas.ver_coordinacion') }}">Coordinación (vista)</a>
-    <a href="{{ url_for('empresas.listar') }}">Empresas</a>
-    {# El perfil de consulta no ve estas opciones; si entra por la URL, la base lo rechaza. #}
     {% if es_operacion %}
+      <a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>
+      <a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>
+      <a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>
+      <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
+      <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa (vista)</a>
       <a href="{{ url_for('personas.listar') }}">Personas</a>
       <a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>
+    {% else %}
+      <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación (vista)</a>
     {% endif %}
   </nav>
 

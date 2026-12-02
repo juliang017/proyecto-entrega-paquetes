@@ -13,8 +13,9 @@ Uso (desde la raíz del proyecto, con el .env configurado):
     python pruebas/demo_inyeccion_sql.py
     python pruebas/demo_inyeccion_sql.py "Apellido 1"
 
-Se conecta con el usuario de consulta, así que aunque la inyección pase no
-puede modificar datos. La salida se puede pegar en el informe.
+Se conecta con el usuario de operación (app_operacion), el mismo que usa la
+pantalla de búsqueda: rol_conductor no puede leer las tablas paquete ni
+persona. Solo ejecuta SELECT. La salida se puede pegar en el informe.
 """
 
 import os
@@ -89,9 +90,9 @@ def imprimir(titulo, sql, filas, parametros=None):
 
 def main():
     texto = sys.argv[1] if len(sys.argv) > 1 else ENTRADA_MALICIOSA
-    credenciales = obtener_configuracion().credenciales("consulta")
+    credenciales = obtener_configuracion().credenciales("operacion")
     if credenciales is None:
-        sys.exit("Faltan DB_CONSULTA_USER / DB_CONSULTA_PASSWORD en el .env")
+        sys.exit("Faltan DB_OPERACION_USER / DB_OPERACION_PASSWORD en el .env")
 
     conexion = mysql.connector.connect(
         host=credenciales.host,

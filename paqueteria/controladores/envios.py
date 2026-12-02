@@ -5,8 +5,9 @@ paquetes. Las filas sin descripción ni peso se ignoran. La casilla
 «forzar fallo» provoca un error a la mitad para demostrar el ROLLBACK.
 """
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
+from ..errores import ErrorAplicacion
 from ..modelos import catalogos, envio
 from ..sesion import obtener_bd
 
@@ -38,6 +39,34 @@ def registrar():
         forzar_fallo=formulario.get("forzar_fallo") == "si",
     )
     return _mostrar_formulario(formulario=formulario, resultado=resultado)
+
+
+@bp.post("/<id_envio>/entrega")
+def registrar_entrega(id_envio):
+    """UPDATE del envío a «Entregado».
+
+    El botón aparece también para el perfil de consulta (conductor): la página
+    no lo bloquea y es MySQL quien rechaza el UPDATE, porque rol_conductor no
+    tiene ese permiso (requisito 7).
+    """
+    try:
+        filas = envio.registrar_entrega(obtener_bd(), id_envio)
+    except ErrorAplicacion as error:
+        flash(error.mensaje, "error")
+    else:
+        if filas:
+            flash(f"Entrega registrada. Filas afectadas: {filas}.", "exito")
+        else:
+            flash("Filas afectadas: 0. Solo se registra la entrega de envíos "
+                  "en estado Recogido o En tránsito.", "info")
+    return redirect(_destino_seguro(request.form.get("volver")))
+
+
+def _destino_seguro(destino):
+    """Solo permite volver a rutas internas (evita redirecciones abiertas)."""
+    if destino and destino.startswith("/") and not destino.startswith("//"):
+        return destino
+    return url_for("inicio.inicio")
 
 
 def _paquetes_del_formulario(formulario):

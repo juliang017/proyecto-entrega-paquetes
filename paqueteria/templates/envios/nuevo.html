@@ -2,7 +2,6 @@
 {% block titulo %}Registrar envío{% endblock %}
 {% block contenido %}
   <h1>Registrar envío con sus paquetes (transacción)</h1>
-  {% include "_aviso_consulta.html" %}
 
   {% if resultado %}
     <section class="tarjeta resultado {{ 'exito' if resultado.exito else 'error' }}">

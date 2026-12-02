@@ -3,6 +3,10 @@
 La operación toca dos tablas, ``envio`` y ``paquete``, y no puede quedar a
 medias: o quedan el envío y todos sus paquetes, o no queda nada.
 
+Permisos (Scripts/vistas_esquema_5.sql): el INSERT en ``envio`` lo da
+``rol_administrador_operativo`` y el INSERT en ``paquete`` lo da
+``rol_empresa``; el usuario de operación tiene ambos roles.
+
 Pasos dentro de una sola transacción:
 
 1. Regla del negocio que el esquema no alcanza a vigilar (la hace cumplir la
@@ -52,6 +56,18 @@ SQL_INSERTAR_ENVIO = """
     VALUES (%s, NOW(), %s, %s, %s, %s, %s)
 """
 
+# Registrar la entrega de un envío (UPDATE, requisitos 7 y 8). Solo cambia
+# envíos recogidos o en tránsito; los demás dan 0 filas afectadas.
+# rol_administrador_operativo tiene UPDATE sobre envio; rol_conductor no
+# (ver el comentario en vistas_esquema_5.sql), así que la base lo rechaza.
+SQL_REGISTRAR_ENTREGA = """
+    UPDATE envio
+    SET estado = 'Entregado',
+        fecha_entrega = NOW()
+    WHERE id = %s
+      AND estado IN ('Recogido', 'En tránsito')
+"""
+
 SQL_INSERTAR_PAQUETE = """
     INSERT INTO paquete (id, descripcion, observacion, peso, es_fragil,
                          empresa, destinatario, direccion, envio)
@@ -73,6 +89,11 @@ class ResultadoTransaccion:
 
     def paso(self, descripcion, ok=True):
         self.pasos.append({"descripcion": descripcion, "ok": ok})
+
+
+def registrar_entrega(bd, id_envio):
+    """Marca el envío como entregado. Devuelve las filas afectadas (0 o 1)."""
+    return bd.ejecutar(SQL_REGISTRAR_ENTREGA, (id_envio,))
 
 
 def conteos(bd):

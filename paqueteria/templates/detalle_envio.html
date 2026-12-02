@@ -6,7 +6,10 @@
   <section class="tarjeta">
     <table class="datos compacta">
       <tr><th>Id completo</th><td><code>{{ envio.id_envio }}</code></td></tr>
-      <tr><th>Estado</th><td>{{ envio.estado }}</td></tr>
+      <tr><th>Estado</th><td>{{ envio.estado }}
+        {% if envio.estado in ('Recogido', 'En tránsito') %}
+          {% with id_envio_boton = envio.id_envio %}{% include "_boton_entrega.html" %}{% endwith %}
+        {% endif %}</td></tr>
       <tr><th>Solicitud / recorrido / entrega</th>
           <td>{{ envio.fecha_solicitud|fecha }} · {{ envio.fecha_recorrido|fecha }} · {{ envio.fecha_entrega|fecha }}</td></tr>
       <tr><th>Costo</th><td>{{ envio.costo|moneda }}</td></tr>
@@ -18,14 +21,11 @@
   </section>
 
   <h2>Paquetes ({{ paquetes|length }})</h2>
-  {% if not es_operacion %}
-    <p class="nota">Con el perfil de consulta no se muestran teléfonos: <code>rol_consulta</code> no tiene permiso sobre la tabla <code>telefono</code>.</p>
-  {% endif %}
   {% if paquetes %}
     <table class="datos">
       <thead>
         <tr><th>Paquete</th><th>Descripción</th><th class="numero">Peso (kg)</th><th>Frágil</th>
-            <th>Destinatario</th>{% if es_operacion %}<th>Teléfono</th>{% endif %}
+            <th>Destinatario</th><th>Teléfono</th>
             <th>Empresa</th><th>Edificio</th><th>Unidad</th><th>Localidad</th></tr>
       </thead>
       <tbody>
@@ -36,7 +36,7 @@
             <td class="numero">{{ p.peso }}</td>
             <td>{{ p.es_fragil|si_no }}</td>
             <td>{{ p.destinatario }}</td>
-            {% if es_operacion %}<td>{{ p.telefono or '—' }}</td>{% endif %}
+            <td>{{ p.telefono or '—' }}</td>
             <td>{{ p.empresa }}</td>
             <td>{{ p.agrupacion_edificio }}</td>
             <td>{{ p.unidad_privada }}</td>

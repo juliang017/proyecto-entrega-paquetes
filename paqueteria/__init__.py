@@ -56,14 +56,14 @@ def create_app():
 
 def _registrar_controladores(app):
     from .controladores.consultas import bp as consultas_bp
-    from .controladores.empresas import bp as empresas_bp
     from .controladores.envios import bp as envios_bp
     from .controladores.inicio import bp as inicio_bp
     from .controladores.personas import bp as personas_bp
+    from .controladores.vistas import bp as vistas_bp
 
     app.register_blueprint(inicio_bp)
     app.register_blueprint(consultas_bp)
-    app.register_blueprint(empresas_bp)
+    app.register_blueprint(vistas_bp)
     app.register_blueprint(personas_bp)
     app.register_blueprint(envios_bp)
 

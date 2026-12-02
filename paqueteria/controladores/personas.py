@@ -1,5 +1,8 @@
 """Formularios de personas (destinatarios): INSERT, UPDATE y DELETE (requisito 8).
 
+Perfil de operación (rol_administrador_operativo). Si el perfil de consulta
+entra por la URL, la base rechaza hasta la lectura de la tabla persona.
+
 El tipo de documento se ofrece en una lista leída de la tabla
 ``tipo_documento`` solo porque el formulario la necesita; ese catálogo no
 tiene pantalla propia.
@@ -24,9 +27,13 @@ def crear():
     try:
         filas = persona.insertar(obtener_bd(), request.form)
     except ErrorAplicacion as error:
-        flash(error.mensaje, "error")
+        flash(f"{error.mensaje} No se guardó nada (ROLLBACK).", "error")
         return _mostrar_lista(request.form), 400
-    flash(f"Persona registrada. Filas afectadas: {filas}.", "exito")
+    flash(
+        "Persona registrada. Filas afectadas: "
+        f"persona {filas['persona']}, correo {filas['correo']}, teléfono {filas['telefono']}.",
+        "exito",
+    )
     return redirect(url_for("personas.listar"))
 
 

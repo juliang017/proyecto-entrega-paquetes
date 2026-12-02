@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Paquetes por empresa{% endblock %}
+{% block contenido %}
+  <h1>Paquetes por empresa</h1>
+  <p class="nota">Esta pantalla lee de la vista <code>v_paquete</code> (Scripts/vistas_esquema_5.sql), no de las tablas.
+    El SQL está en <code>paqueteria/modelos/vistas.py</code>. Permiso: <code>rol_empresa</code>.</p>
+
+  <form class="formulario en-linea" method="get" action="{{ url_for('vistas.ver_paquetes_empresa') }}">
+    <label for="nit">Empresa:</label>
+    <select id="nit" name="nit">
+      {% for e in empresas %}
+        <option value="{{ e.nit }}" {% if e.nit == nit %}selected{% endif %}>{{ e.razon_social }} ({{ e.nit }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Ver paquetes</button>
+  </form>
+
+  {% if filas is not none %}
+    <p><strong>{{ filas|length }}</strong> paquete(s).</p>
+    {% if filas %}
+      <table class="datos">
+        <thead>
+          <tr><th>Solicitud</th><th>Recorrido</th><th>Entrega</th><th>Paquete</th><th>Descripción</th><th>Estado</th><th>Envío</th></tr>
+        </thead>
+        <tbody>
+          {% for f in filas %}
+            <tr>
+              <td>{{ f.fecha_solicitud|fecha }}</td>
+              <td>{{ f.fecha_recorrido|fecha }}</td>
+              <td>{{ f.fecha_entrega|fecha }}</td>
+              <td title="{{ f.id_paquete }}"><code>{{ f.id_paquete|corto }}</code></td>
+              <td>{{ f.descripcion or '—' }}</td>
+              <td>{{ f.estado or 'Sin envío' }}</td>
+              <td>{% if f.id_envio %}<a href="{{ url_for('consultas.ver_envio', id_envio=f.id_envio) }}">Ver</a>{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endif %}
+{% endblock %}

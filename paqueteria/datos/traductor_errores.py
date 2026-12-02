@@ -96,8 +96,9 @@ def traducir(error):
 
     if codigo in CODIGOS_SIN_PERMISO:
         return ErrorBaseDatos(
-            "Su usuario no tiene permiso para esta operación. La base de datos "
-            "la rechazó: el perfil de consulta solo puede leer información.",
+            "Su usuario no tiene permiso para esta operación: la base de datos la "
+            "rechazó. El perfil de consulta (conductor) solo puede leer las vistas "
+            "de coordinación y de entregas.",
             tipo="permiso",
         )
 

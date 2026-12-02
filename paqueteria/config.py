@@ -5,8 +5,11 @@ están en el código. Se leen de variables de entorno, que pueden venir de un
 archivo ``.env`` (no se entrega; ver ``.env.example``).
 
 Cada perfil de la página (consulta u operación) se conecta a MySQL con un
-usuario distinto. Los permisos reales los dan los roles de la base
-(``rol_consulta`` y ``rol_administrador_operativo``), no la aplicación.
+usuario distinto. Los permisos reales los dan los roles definidos en
+Scripts/vistas_esquema_5.sql, no la aplicación:
+
+* consulta  -> ``app_consulta``  con ``rol_conductor``.
+* operación -> ``app_operacion`` con ``rol_administrador_operativo`` y ``rol_empresa``.
 """
 
 import os
@@ -21,12 +24,18 @@ from dotenv import load_dotenv
 PERFILES = {
     "consulta": {
         "nombre": "Consulta",
-        "descripcion": "Solo lectura (rol_consulta). La base rechaza cualquier escritura.",
+        "descripcion": (
+            "Conductor (rol_conductor): solo lee las vistas de coordinación y de "
+            "direcciones de entrega. La base rechaza cualquier escritura."
+        ),
         "prefijo_entorno": "DB_CONSULTA",
     },
     "operacion": {
         "nombre": "Operación",
-        "descripcion": "Registra y modifica datos (rol_administrador_operativo).",
+        "descripcion": (
+            "Administrador operativo (rol_administrador_operativo + rol_empresa): "
+            "lee todas las tablas, gestiona envíos, paquetes y destinatarios."
+        ),
         "prefijo_entorno": "DB_OPERACION",
     },
 }

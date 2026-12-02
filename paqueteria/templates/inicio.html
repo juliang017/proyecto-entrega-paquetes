@@ -22,17 +22,19 @@
   <section class="tarjeta">
     <h2>Pantallas</h2>
     <ul class="lista-pantallas">
-      <li><a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>: paquetes por destinatario (WHERE con parámetro y ORDER BY con desempate).</li>
-      <li><a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>: GROUP BY, HAVING y porcentaje de envíos entregados.</li>
-      <li><a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>: conductores con sus entregas (LEFT JOIN, aparecen los ceros).</li>
-      <li><a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>: NOT EXISTS y subconsultas.</li>
-      <li><a href="{{ url_for('consultas.ver_coordinacion') }}">Coordinación</a>: lee de la vista <code>v_coordinacion_envio</code>.</li>
-      <li><a href="{{ url_for('empresas.listar') }}">Empresas</a>: INSERT, UPDATE y DELETE con mensajes del negocio.</li>
       {% if es_operacion %}
-        <li><a href="{{ url_for('personas.listar') }}">Personas</a>: registro de destinatarios.</li>
+        <li><a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>: paquetes por destinatario (WHERE con parámetro y ORDER BY con desempate).</li>
+        <li><a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>: GROUP BY, HAVING y porcentaje de envíos entregados.</li>
+        <li><a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>: conductores con sus entregas (LEFT JOIN, aparecen los ceros).</li>
+        <li><a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>: NOT EXISTS y subconsultas.</li>
+        <li><a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa</a>: lee de la vista <code>v_paquete</code> (rol_empresa).</li>
+        <li><a href="{{ url_for('personas.listar') }}">Personas</a>: INSERT, UPDATE y DELETE de destinatarios con mensajes del negocio.</li>
         <li><a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>: transacción envío + paquetes con COMMIT o ROLLBACK.</li>
       {% else %}
-        <li class="apagado">Personas y Registrar envío solo aparecen con el perfil de Operación.</li>
+        <li><a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación</a>: lee de las vistas <code>v_coordinacion_envio</code>
+          y <code>v_detalle_direccion_paquete</code>, lo único que permite <code>rol_conductor</code>.
+          Su botón «Registrar entrega» demuestra que la base rechaza la escritura.</li>
+        <li class="apagado">Las demás pantallas leen tablas y solo aparecen con el perfil de Operación.</li>
       {% endif %}
     </ul>
   </section>

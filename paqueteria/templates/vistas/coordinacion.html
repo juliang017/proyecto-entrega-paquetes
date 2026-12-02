@@ -2,21 +2,22 @@
 {% block titulo %}Coordinación de envíos{% endblock %}
 {% block contenido %}
   <h1>Coordinación de envíos</h1>
-  <p class="nota">Esta pantalla lee de la vista <code>{{ vista }}</code> (Scripts/vistas_esquema_5.sql), no de las tablas.
-    El SQL está en <code>paqueteria/modelos/coordinacion.py</code>.</p>
+  <p class="nota">Esta pantalla lee de la vista <code>v_coordinacion_envio</code> (Scripts/vistas_esquema_5.sql), no de las tablas.
+    El SQL está en <code>paqueteria/modelos/vistas.py</code>. Permiso: <code>rol_conductor</code>.</p>
+  {% include "_aviso_consulta.html" %}
 
-  <form class="formulario en-linea" method="get" action="{{ url_for('consultas.ver_coordinacion') }}">
+  <form class="formulario en-linea" method="get" action="{{ url_for('vistas.ver_coordinacion') }}">
     <label for="placa">Placa:</label>
     <input id="placa" type="text" name="placa" value="{{ placa }}" maxlength="6" placeholder="ABC001">
     <button type="submit">Filtrar</button>
-    {% if placa %}<a href="{{ url_for('consultas.ver_coordinacion') }}">Quitar filtro</a>{% endif %}
+    {% if placa %}<a href="{{ url_for('vistas.ver_coordinacion') }}">Quitar filtro</a>{% endif %}
   </form>
 
   <p><strong>{{ filas|length }}</strong> envío(s).</p>
   <table class="datos">
     <thead>
       <tr><th>Solicitud</th><th>Recorrido</th><th>Entrega</th><th>Envío</th><th>Estado envío</th>
-          <th>Placa</th><th>Tipo vehículo</th><th>Estado vehículo</th><th>Licencia conductor</th><th>Localidad</th></tr>
+          <th>Placa</th><th>Tipo vehículo</th><th>Estado vehículo</th><th>Licencia conductor</th><th>Localidad</th><th></th></tr>
     </thead>
     <tbody>
       {% for fila in filas %}
@@ -24,13 +25,18 @@
           <td>{{ fila.fecha_solicitud|fecha }}</td>
           <td>{{ fila.fecha_recorrido|fecha }}</td>
           <td>{{ fila.fecha_entrega|fecha }}</td>
-          <td><a href="{{ url_for('consultas.ver_envio', id_envio=fila.id_envio) }}" title="{{ fila.id_envio }}"><code>{{ fila.id_envio|corto }}</code></a></td>
+          <td><a href="{{ url_for('vistas.ver_entregas', id_envio=fila.id_envio) }}" title="Ver direcciones de entrega · {{ fila.id_envio }}"><code>{{ fila.id_envio|corto }}</code></a></td>
           <td>{{ fila.estado_envio }}</td>
           <td>{{ fila.placa or '—' }}</td>
           <td>{{ fila.tipo_vehiculo or '—' }}</td>
           <td>{{ fila.estado_vehiculo or '—' }}</td>
           <td>{{ fila.licencia_conductor or '—' }}</td>
           <td>{{ fila.localidad or '—' }}</td>
+          <td>
+            {% if fila.estado_envio in ('Recogido', 'En tránsito') %}
+              {% with id_envio_boton = fila.id_envio %}{% include "_boton_entrega.html" %}{% endwith %}
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </tbody>

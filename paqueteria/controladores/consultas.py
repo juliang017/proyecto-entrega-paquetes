@@ -1,13 +1,15 @@
-"""Pantallas de solo lectura: búsqueda, reportes, detalle, alertas y vista.
+"""Pantallas de solo lectura sobre tablas: búsqueda, reportes, detalle y alertas.
 
-Requisitos 2, 3, 4, 5 y 6. Los errores de la base (incluida la base caída) los
-atienden los manejadores registrados en ``paqueteria/__init__.py``.
+Requisitos 2, 3, 4 y 5. Leen tablas base, así que son del perfil de operación
+(rol_administrador_operativo). Si el perfil de consulta (rol_conductor) entra
+por la URL, MySQL rechaza el SELECT y el manejador de ``ErrorBaseDatos`` en
+``paqueteria/__init__.py`` muestra el aviso de permiso.
 """
 
 from flask import Blueprint, abort, render_template, request
 
-from ..modelos import alertas, busqueda, coordinacion, detalle, reportes
-from ..sesion import es_operacion, obtener_bd
+from ..modelos import alertas, busqueda, detalle, reportes
+from ..sesion import obtener_bd
 
 bp = Blueprint("consultas", __name__)
 
@@ -58,12 +60,12 @@ def ver_conductor(num_licencia):
 
 @bp.get("/envios/<id_envio>")
 def ver_envio(id_envio):
-    """Detalle de un envío. El perfil de operación ve además el teléfono."""
+    """Detalle de un envío con sus paquetes y el teléfono del destinatario."""
     bd = obtener_bd()
     envio = detalle.envio(bd, id_envio)
     if envio is None:
         abort(404)
-    paquetes = detalle.paquetes_de_envio(bd, id_envio, con_contacto=es_operacion())
+    paquetes = detalle.paquetes_de_envio(bd, id_envio)
     return render_template("detalle_envio.html", envio=envio, paquetes=paquetes)
 
 
@@ -76,18 +78,6 @@ def ver_alertas():
         empresas_sin_paquetes=alertas.empresas_sin_paquetes(bd),
         envios_sin_paquetes=alertas.envios_sin_paquetes(bd),
         sobre_promedio=alertas.envios_sobre_promedio_ruta(bd),
-    )
-
-
-@bp.get("/coordinacion")
-def ver_coordinacion():
-    """Requisito 6: la pantalla lee de la vista v_coordinacion_envio."""
-    placa = request.args.get("placa", "").strip()
-    return render_template(
-        "coordinacion.html",
-        placa=placa,
-        vista=coordinacion.NOMBRE_VISTA,
-        filas=coordinacion.listar(obtener_bd(), placa),
     )
 
 
