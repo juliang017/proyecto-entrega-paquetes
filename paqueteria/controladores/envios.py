@@ -1,17 +1,91 @@
-"""Registrar un envío con sus paquetes: transacción (requisito 9).
+"""Envíos: registrar, asignar paquetes, seguimiento de estado y edición.
 
-El formulario trae los datos del envío y hasta ``MAX_PAQUETES`` filas de
-paquetes. Las filas sin descripción ni peso se ignoran. La casilla
-«forzar fallo» provoca un error a la mitad para demostrar el ROLLBACK.
+* Registrar envío (con o sin paquetes) y asignar paquetes a un envío
+  pendiente: transacciones del requisito 9 (``modelos/envio.py``).
+* Lista de envíos con los cambios de estado permitidos (TRANSICIONES).
+* Editar un envío pendiente y quitarle paquetes.
 """
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from ..errores import ErrorAplicacion
 from ..modelos import catalogos, envio
 from ..sesion import obtener_bd
 
 bp = Blueprint("envios", __name__, url_prefix="/envios")
+
+@bp.get("/")
+def listar():
+    """Envíos con sus acciones de seguimiento; se pueden filtrar por estado."""
+    bd = obtener_bd()
+    estado = request.args.get("estado", "")
+    return render_template(
+        "envios/lista.html",
+        envios=envio.listar(bd, estado),
+        estados=envio.estados(bd),
+        estado=estado,
+        acciones_de=envio.siguientes_estados,
+    )
+
+
+@bp.post("/<id_envio>/estado")
+def cambiar_estado(id_envio):
+    nuevo = request.form.get("estado", "")
+    try:
+        filas = envio.cambiar_estado(obtener_bd(), id_envio, nuevo)
+    except ErrorAplicacion as error:
+        flash(error.mensaje, "error")
+    else:
+        mensaje = f"Envío marcado como «{nuevo}». Filas afectadas: {filas['envio']}."
+        if filas["paquete"]:
+            mensaje += f" Se liberaron {filas['paquete']} paquete(s) para otro envío."
+        flash(mensaje, "exito")
+    return redirect(_destino_seguro(request.form.get("volver")))
+
+
+@bp.get("/<id_envio>/editar")
+def editar(id_envio):
+    bd = obtener_bd()
+    registro = envio.obtener_para_editar(bd, id_envio)
+    if registro is None:
+        abort(404)
+    return _mostrar_edicion(bd, registro)
+
+
+@bp.post("/<id_envio>/editar")
+def actualizar(id_envio):
+    bd = obtener_bd()
+    try:
+        filas = envio.editar(bd, id_envio, request.form)
+    except ErrorAplicacion as error:
+        flash(error.mensaje, "error")
+        registro = envio.obtener_para_editar(bd, id_envio)
+        if registro is None:
+            abort(404)
+        return _mostrar_edicion(bd, {**registro, **request.form.to_dict()}), 400
+    flash(f"Envío actualizado. Filas afectadas: {filas}.", "exito")
+    return redirect(url_for("consultas.ver_envio", id_envio=id_envio))
+
+
+@bp.post("/<id_envio>/paquetes/<id_paquete>/quitar")
+def quitar_paquete(id_envio, id_paquete):
+    try:
+        filas = envio.quitar_paquete(obtener_bd(), id_envio, id_paquete)
+    except ErrorAplicacion as error:
+        flash(error.mensaje, "error")
+    else:
+        flash(f"Paquete retirado del envío. Filas afectadas: {filas}.", "exito")
+    return redirect(url_for("consultas.ver_envio", id_envio=id_envio))
+
+
+def _mostrar_edicion(bd, registro):
+    return render_template(
+        "envios/editar.html",
+        envio=registro,
+        rutas=catalogos.rutas(bd),
+        vehiculos=catalogos.vehiculos(bd),
+    )
+
 
 @bp.get("/nuevo")
 def nuevo():

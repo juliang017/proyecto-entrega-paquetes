@@ -8,7 +8,7 @@ mensajes de error vienen de ``traductor_errores``.
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from ..errores import ErrorAplicacion
-from ..modelos import empresa
+from ..modelos import contacto, empresa
 from ..sesion import obtener_bd
 
 bp = Blueprint("empresas", __name__, url_prefix="/empresas")
@@ -37,10 +37,12 @@ def crear():
 
 @bp.get("/<nit>/editar")
 def editar(nit):
-    registro = empresa.obtener(obtener_bd(), nit)
+    bd = obtener_bd()
+    registro = empresa.obtener(bd, nit)
     if registro is None:
         abort(404)
-    return render_template("empresas/editar.html", empresa=registro)
+    return render_template("empresas/editar.html", empresa=registro,
+                           contactos=contacto.contactos(bd, "empresa", nit))
 
 
 @bp.post("/<nit>/editar")
@@ -50,6 +52,7 @@ def actualizar(nit):
     except ErrorAplicacion as error:
         flash(error.mensaje, "error")
         registro = {"nit": nit, "razon_social": request.form.get("razon_social", "")}
-        return render_template("empresas/editar.html", empresa=registro), 400
+        return render_template("empresas/editar.html", empresa=registro,
+                               contactos=contacto.contactos(obtener_bd(), "empresa", nit)), 400
     flash(f"Empresa actualizada. Filas afectadas: {filas}.", "exito")
     return redirect(url_for("empresas.listar"))

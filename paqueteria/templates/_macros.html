@@ -1,0 +1,9 @@
+{# Opciones de un <select> a partir de filas de un catálogo.
+   filas: lista de dicts · valor: columna del value · texto: columna visible
+   actual: valor seleccionado · vacio: texto de una opción vacía (opcional) #}
+{% macro opciones(filas, valor, texto=none, actual=none, vacio=none) %}
+  {% if vacio is not none %}<option value="">{{ vacio }}</option>{% endif %}
+  {% for f in filas %}
+    <option value="{{ f[valor] }}" {% if actual is not none and actual|string == f[valor]|string %}selected{% endif %}>{{ f[texto] if texto else f[valor] }}</option>
+  {% endfor %}
+{% endmacro %}

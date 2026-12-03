@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Vehículo {{ vehiculo.placa }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('vehiculos.listar') }}">← Vehículos</a></p>
+  <h1>Vehículo {{ vehiculo.placa }}</h1>
+
+  <form class="formulario" method="post" action="{{ url_for('vehiculos.actualizar', placa=vehiculo.placa) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Placa <input type="text" value="{{ vehiculo.placa }}" disabled></label>
+    {% with datos = vehiculo %}{% include "vehiculos/_campos.html" %}{% endwith %}
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

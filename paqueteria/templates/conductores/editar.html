@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import opciones %}
+{% block titulo %}Conductor {{ conductor.num_licencia }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('conductores.listar') }}">← Conductores</a></p>
+  <h1>{{ conductor.nombre }}</h1>
+  <p>Licencia {{ conductor.num_licencia }}</p>
+
+  <section class="tarjeta">
+    <h2>Datos del conductor</h2>
+    <form class="formulario" method="post" action="{{ url_for('conductores.actualizar', num_licencia=conductor.num_licencia) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Categoría de licencia
+        <select name="categoria_licencia">{{ opciones(categorias, 'categoria', actual=conductor.categoria_licencia) }}</select>
+      </label>
+      <label>Estado
+        <select name="estado">{{ opciones(estados, 'estado', actual=conductor.estado) }}</select>
+      </label>
+      <button type="submit">Guardar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Jornadas</h2>
+    {% if jornadas %}
+      <table class="datos">
+        <thead><tr><th>Código</th><th>Horario</th><th>Días</th><th></th></tr></thead>
+        <tbody>
+          {% for j in jornadas %}
+            <tr>
+              <td>{{ j.id_jornada }}</td>
+              <td>{{ j.hora_inicio|hora }} a {{ j.hora_fin|hora }}</td>
+              <td>{{ j.dias or '—' }}</td>
+              <td><a href="{{ url_for('conductores.editar_jornada', id_jornada=j.id_jornada) }}">Editar</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">Este conductor no tiene jornadas registradas.</p>
+    {% endif %}
+
+    <h3>Nueva jornada</h3>
+    <form class="formulario" method="post" action="{{ url_for('conductores.crear_jornada', num_licencia=conductor.num_licencia) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% with datos = formulario_jornada,
+              marcados = formulario_jornada.getlist('dias') if formulario_jornada.getlist is defined else [] %}
+        {% include "conductores/_campos_jornada.html" %}
+      {% endwith %}
+      <button type="submit">Registrar jornada</button>
+    </form>
+  </section>
+{% endblock %}

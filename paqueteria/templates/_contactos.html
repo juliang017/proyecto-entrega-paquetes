@@ -1,0 +1,77 @@
+{# Correos y teléfonos de una persona o empresa.
+   Requiere `contactos` ({correos, telefonos}), `tipo_contacto` ('persona' o 'empresa') y `dueno`. #}
+<section class="tarjeta">
+  <h2>Contacto</h2>
+
+  <h3>Correos</h3>
+  <table class="datos">
+    <tbody>
+      {% for c in contactos.correos %}
+        <tr>
+          <td>
+            <form class="en-linea" method="post" action="{{ url_for('contactos.editar_correo', tipo=tipo_contacto, dueno=dueno) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="actual" value="{{ c.correo }}">
+              <input type="text" name="correo" value="{{ c.correo }}" maxlength="320">
+              <button type="submit" class="pequeno">Guardar</button>
+            </form>
+          </td>
+          <td>
+            {% if c.es_principal %}<span class="insignia principal">Principal</span>{% else %}
+              <form class="en-linea" method="post" action="{{ url_for('contactos.marcar_principal', tipo=tipo_contacto, dueno=dueno) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="clase" value="correo">
+                <input type="hidden" name="clave" value="{{ c.correo }}">
+                <button type="submit" class="pequeno secundario">Hacer principal</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="vacio">Sin correos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form class="formulario en-linea" method="post" action="{{ url_for('contactos.agregar_correo', tipo=tipo_contacto, dueno=dueno) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="correo" maxlength="320" placeholder="nuevo@correo.com">
+    <label class="casilla"><input type="checkbox" name="es_principal" value="si"> Principal</label>
+    <button type="submit">Agregar correo</button>
+  </form>
+
+  <h3>Teléfonos</h3>
+  <table class="datos">
+    <tbody>
+      {% for t in contactos.telefonos %}
+        <tr>
+          <td>
+            <form class="en-linea" method="post" action="{{ url_for('contactos.editar_telefono', tipo=tipo_contacto, dueno=dueno) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="id" value="{{ t.id }}">
+              <input type="text" name="telefono" value="{{ t.telefono }}" maxlength="10">
+              <button type="submit" class="pequeno">Guardar</button>
+            </form>
+          </td>
+          <td>
+            {% if t.es_principal %}<span class="insignia principal">Principal</span>{% else %}
+              <form class="en-linea" method="post" action="{{ url_for('contactos.marcar_principal', tipo=tipo_contacto, dueno=dueno) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="clase" value="telefono">
+                <input type="hidden" name="clave" value="{{ t.id }}">
+                <button type="submit" class="pequeno secundario">Hacer principal</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="vacio">Sin teléfonos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form class="formulario en-linea" method="post" action="{{ url_for('contactos.agregar_telefono', tipo=tipo_contacto, dueno=dueno) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="telefono" maxlength="10" placeholder="3001234567">
+    <label class="casilla"><input type="checkbox" name="es_principal" value="si"> Principal</label>
+    <button type="submit">Agregar teléfono</button>
+  </form>
+</section>

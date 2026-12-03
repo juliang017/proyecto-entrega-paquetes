@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import opciones %}
+{% block titulo %}Envíos{% endblock %}
+{% block contenido %}
+  <h1>Envíos</h1>
+  <p><a href="{{ url_for('envios.nuevo') }}">Registrar envío o asignar paquetes</a></p>
+
+  <form class="formulario en-linea" method="get" action="{{ url_for('envios.listar') }}">
+    <label for="estado">Estado:</label>
+    <select id="estado" name="estado">{{ opciones(estados, 'estado', actual=estado, vacio='Todos') }}</select>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <p><strong>{{ envios|length }}</strong> envío(s).</p>
+  <table class="datos">
+    <thead>
+      <tr><th>Solicitud</th><th>Envío</th><th>Estado</th><th>Ruta</th><th>Vehículo</th>
+          <th class="numero">Paquetes</th><th class="numero">Costo</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for e in envios %}
+        <tr class="{{ 'cero' if e.paquetes == 0 and e.estado != 'Cancelado' }}">
+          <td>{{ e.fecha_solicitud|fecha }}</td>
+          <td><a href="{{ url_for('consultas.ver_envio', id_envio=e.id) }}" title="{{ e.id }}"><code>{{ e.id|corto }}</code></a></td>
+          <td>{{ e.estado }}</td>
+          <td>{{ e.id_ruta }} · {{ e.localidad }}</td>
+          <td>{{ e.vehiculo }}</td>
+          <td class="numero">{{ e.paquetes }}</td>
+          <td class="numero">{{ e.costo|moneda }}</td>
+          <td>
+            {% with id_envio_boton = e.id, siguientes = acciones_de(e.estado) %}{% include "_botones_estado.html" %}{% endwith %}
+            {% if e.estado == 'Pendiente' %}<a href="{{ url_for('envios.editar', id_envio=e.id) }}">Editar</a>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

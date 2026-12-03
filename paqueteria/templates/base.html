@@ -34,10 +34,16 @@
       <a href="{{ url_for('consultas.ver_conductores') }}">Detalle Conductor</a>
       <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
       <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa</a>
-      <a href="{{ url_for('empresas.listar') }}">Empresas</a>
-      <a href="{{ url_for('personas.listar') }}">Personas</a>
+      <span class="separador">|</span>
+      <a href="{{ url_for('envios.listar') }}">Envíos</a>
       <a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>
       <a href="{{ url_for('paquetes.nuevo') }}">Registrar paquete</a>
+      <a href="{{ url_for('direcciones.listar') }}">Direcciones</a>
+      <span class="separador">|</span>
+      <a href="{{ url_for('conductores.listar') }}">Conductores</a>
+      <a href="{{ url_for('vehiculos.listar') }}">Vehículos</a>
+      <a href="{{ url_for('empresas.listar') }}">Empresas</a>
+      <a href="{{ url_for('personas.listar') }}">Personas</a>
     {% else %}
       <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación</a>
     {% endif %}

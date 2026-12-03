@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Editar envío{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('consultas.ver_envio', id_envio=envio.id) }}">← Volver al envío</a></p>
+  <h1>Editar envío <code>{{ envio.id|corto }}</code></h1>
+  <p>{{ envio.paquetes }} paquete(s) · {{ envio.peso }} kg.
+    {% if envio.paquetes %}La ruta no se puede cambiar mientras el envío tenga paquetes.{% endif %}</p>
+
+  <form class="formulario" method="post" action="{{ url_for('envios.actualizar', id_envio=envio.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Ruta
+      <select name="id_ruta">
+        {% for r in rutas %}
+          <option value="{{ r.id_ruta }}" {% if envio.id_ruta == r.id_ruta %}selected{% endif %}>{{ r.id_ruta }} · {{ r.localidad }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Vehículo
+      <select name="vehiculo">
+        {% for v in vehiculos %}
+          <option value="{{ v.placa }}" {% if envio.vehiculo == v.placa %}selected{% endif %}>
+            {{ v.placa }} · {{ v.tipo_vehiculo }} ({{ v.capacidad_vehiculo }} kg) · vehículo {{ v.estado_vehiculo }} · conductor {{ v.estado_conductor or 'sin asignar' }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Costo <input type="text" name="costo" value="{{ envio.costo }}"></label>
+    <label>Observación <input type="text" name="observacion" value="{{ envio.observacion or '' }}" maxlength="100"></label>
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

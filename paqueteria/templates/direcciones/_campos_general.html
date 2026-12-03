@@ -1,0 +1,27 @@
+{# Componentes de la dirección general: «Calle 3A Bis Norte # 7B-01 Sur».
+   Requiere `datos` (dict o formulario), `tipos_via`, `cuadrantes` y `localidades`. #}
+{% from "_macros.html" import opciones %}
+<fieldset>
+  <legend>Vía principal</legend>
+  <label>Tipo de vía
+    <select name="id_tipo_via">{{ opciones(tipos_via, 'abreviatura', 'nombre', datos.get('id_tipo_via')) }}</select>
+  </label>
+  <label>Número <input type="text" name="numero_via" value="{{ datos.get('numero_via') or '' }}" maxlength="5" placeholder="3"></label>
+  <label>Letra (opcional) <input type="text" name="letra_via" value="{{ datos.get('letra_via') or '' }}" maxlength="1" placeholder="A"></label>
+  <label class="casilla"><input type="checkbox" name="es_bis" value="si" {% if datos.get('es_bis') %}checked{% endif %}> Bis</label>
+  <label>Cuadrante (opcional)
+    <select name="id_cuadrante_via">{{ opciones(cuadrantes, 'abreviatura', 'nombre', datos.get('id_cuadrante_via'), vacio='Ninguno') }}</select>
+  </label>
+</fieldset>
+<fieldset>
+  <legend>Cruce y placa</legend>
+  <label>Número del cruce <input type="text" name="numero_cruce" value="{{ datos.get('numero_cruce') or '' }}" maxlength="5" placeholder="7"></label>
+  <label>Letra del cruce (opcional) <input type="text" name="letra_cruce" value="{{ datos.get('letra_cruce') or '' }}" maxlength="5" placeholder="B"></label>
+  <label>Número de placa (opcional) <input type="text" name="numero_placa" value="{{ datos.get('numero_placa') or '' }}" maxlength="5" placeholder="01"></label>
+  <label>Cuadrante del cruce (opcional)
+    <select name="id_cuadrante_cruce">{{ opciones(cuadrantes, 'abreviatura', 'nombre', datos.get('id_cuadrante_cruce'), vacio='Ninguno') }}</select>
+  </label>
+</fieldset>
+<label>Localidad
+  <select name="localidad">{{ opciones(localidades, 'nombre', actual=datos.get('localidad')) }}</select>
+</label>

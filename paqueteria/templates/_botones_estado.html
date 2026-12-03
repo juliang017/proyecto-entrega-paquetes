@@ -1,0 +1,13 @@
+{# Botones de cambio de estado de un envío.
+   Requiere `id_envio_boton` y `siguientes` (lista de (estado, texto del botón)). #}
+<div class="acciones-estado">
+  {% for estado_destino, texto in siguientes %}
+    <form method="post" action="{{ url_for('envios.cambiar_estado', id_envio=id_envio_boton) }}"
+          {% if estado_destino == 'Cancelado' %}onsubmit="return confirm('¿Cancelar este envío? Sus paquetes quedarán disponibles para otro envío.');"{% endif %}>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.full_path }}">
+      <input type="hidden" name="estado" value="{{ estado_destino }}">
+      <button type="submit" class="{{ 'peligro' if estado_destino == 'Cancelado' else 'pequeno' }}">{{ texto }}</button>
+    </form>
+  {% endfor %}
+</div>

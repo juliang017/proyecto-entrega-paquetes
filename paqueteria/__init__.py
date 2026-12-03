@@ -55,14 +55,17 @@ def create_app():
 
 
 def _registrar_controladores(app):
+    from .controladores.conductores import bp as conductores_bp
     from .controladores.consultas import bp as consultas_bp
+    from .controladores.contactos import bp as contactos_bp
+    from .controladores.direcciones import bp as direcciones_bp
     from .controladores.empresas import bp as empresas_bp
     from .controladores.envios import bp as envios_bp
     from .controladores.inicio import bp as inicio_bp
-    from .controladores.personas import bp as personas_bp
-    from .controladores.vistas import bp as vistas_bp
     from .controladores.paquetes import bp as paquetes_bp
-
+    from .controladores.personas import bp as personas_bp
+    from .controladores.vehiculos import bp as vehiculos_bp
+    from .controladores.vistas import bp as vistas_bp
 
     app.register_blueprint(inicio_bp)
     app.register_blueprint(consultas_bp)
@@ -71,7 +74,10 @@ def _registrar_controladores(app):
     app.register_blueprint(personas_bp)
     app.register_blueprint(envios_bp)
     app.register_blueprint(paquetes_bp)
-
+    app.register_blueprint(conductores_bp)
+    app.register_blueprint(vehiculos_bp)
+    app.register_blueprint(direcciones_bp)
+    app.register_blueprint(contactos_bp)
 
 
 def _registrar_manejadores(app):
@@ -123,6 +129,16 @@ def _registrar_filtros(app):
     def corto(identificador):
         """Los id son UUID; en tablas se muestran los primeros 8 caracteres."""
         return str(identificador)[:8] if identificador else "—"
+
+    @app.template_filter("hora")
+    def hora(valor):
+        """Las columnas TIME llegan como timedelta; se muestran «HH:MM»."""
+        if valor is None:
+            return ""
+        if hasattr(valor, "total_seconds"):
+            minutos = int(valor.total_seconds()) // 60
+            return f"{minutos // 60:02d}:{minutos % 60:02d}"
+        return str(valor)[:5]
 
     @app.template_filter("si_no")
     def si_no(valor):
