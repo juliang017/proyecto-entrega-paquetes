@@ -31,12 +31,13 @@
     {% if es_operacion %}
       <a href="{{ url_for('consultas.buscar') }}">Búsqueda</a>
       <a href="{{ url_for('consultas.ver_reportes') }}">Reportes</a>
-      <a href="{{ url_for('consultas.ver_conductores') }}">Detalle</a>
+      <a href="{{ url_for('consultas.ver_conductores') }}">Detalle Conductor</a>
       <a href="{{ url_for('consultas.ver_alertas') }}">Alertas</a>
       <a href="{{ url_for('vistas.ver_paquetes_empresa') }}">Paquetes por empresa</a>
       <a href="{{ url_for('empresas.listar') }}">Empresas</a>
       <a href="{{ url_for('personas.listar') }}">Personas</a>
       <a href="{{ url_for('envios.nuevo') }}">Registrar envío</a>
+      <a href="{{ url_for('paquetes.nuevo') }}">Registrar paquete</a>
     {% else %}
       <a href="{{ url_for('vistas.ver_coordinacion') }}">Coordinación</a>
     {% endif %}

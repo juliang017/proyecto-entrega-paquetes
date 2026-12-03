@@ -61,6 +61,8 @@ def _registrar_controladores(app):
     from .controladores.inicio import bp as inicio_bp
     from .controladores.personas import bp as personas_bp
     from .controladores.vistas import bp as vistas_bp
+    from .controladores.paquetes import bp as paquetes_bp
+
 
     app.register_blueprint(inicio_bp)
     app.register_blueprint(consultas_bp)
@@ -68,6 +70,8 @@ def _registrar_controladores(app):
     app.register_blueprint(empresas_bp)
     app.register_blueprint(personas_bp)
     app.register_blueprint(envios_bp)
+    app.register_blueprint(paquetes_bp)
+
 
 
 def _registrar_manejadores(app):

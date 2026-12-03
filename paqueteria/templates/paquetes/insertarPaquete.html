@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar paquete{% endblock %}
+{% block contenido %}
+  <h1>Registrar paquete</h1>
+
+  <form class="formulario" method="post" action="{{ url_for('paquetes.nuevo') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <fieldset>
+      <legend>Paquete</legend>
+      <label>Descripción <input type="text" name="descripcion" value="{{ formulario.get('descripcion', '') }}" maxlength="100"></label>
+      <label>Peso (kg) <input type="text" name="peso" value="{{ formulario.get('peso', '') }}" placeholder="2.5"></label>
+      <label class="casilla"><input type="checkbox" name="es_fragil" value="si" {% if formulario.get('es_fragil') %}checked{% endif %}> Frágil</label>
+      <label>Observación <input type="text" name="observacion" value="{{ formulario.get('observacion', '') }}" maxlength="100"></label>
+      <label>Empresa
+        <select name="empresa">
+          {% for e in empresas %}
+            <option value="{{ e.nit }}" {% if formulario.get('empresa') == e.nit %}selected{% endif %}>{{ e.razon_social }} ({{ e.nit }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Destinatario
+        <select name="destinatario">
+          {% for p in personas %}
+            <option value="{{ p.num_documento }}" {% if formulario.get('destinatario') == p.num_documento %}selected{% endif %}>{{ p.nombre }} ({{ p.num_documento }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Dirección
+        <select name="direccion">
+          {% for grupo in direcciones|groupby('localidad') %}
+            <optgroup label="{{ grupo.grouper }}">
+              {% for d in grupo.list %}
+                <option value="{{ d.id }}" {% if formulario.get('direccion') == d.id %}selected{% endif %}>{{ d.etiqueta }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+
+    <button type="submit">Registrar paquete</button>
+  </form>
+{% endblock %}

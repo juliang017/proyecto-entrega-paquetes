@@ -3,44 +3,50 @@
 {% block contenido %}
   <h1>Registrar envío</h1>
 
+  {# Paquetes que el usuario había marcado (para no perderlos si hay un error). #}
+  {% set marcados = formulario.getlist('paquetes') if formulario.getlist is defined else [] %}
+
   {% if resultado %}
     <section class="tarjeta resultado {{ 'exito' if resultado.exito else 'error' }}">
-      <h2>{{ 'Envío registrado' if resultado.exito else 'No se pudo registrar el envío' }}</h2>
+      <h2>{{ 'Operación completada' if resultado.exito else 'No se pudo completar la operación' }}</h2>
       <p>{{ resultado.mensaje }}</p>
       {% if resultado.exito %}
-        <p><a href="{{ url_for('consultas.ver_envio', id_envio=resultado.id_envio) }}">Ver el envío registrado</a></p>
+        <p><a href="{{ url_for('consultas.ver_envio', id_envio=resultado.id_envio) }}">Ver el envío</a></p>
       {% else %}
         <p>No se guardó ningún dato.</p>
       {% endif %}
 
       <details class="detalle-operacion">
-      <summary>Detalle de la operación</summary>
-      <p><strong>Resultado:</strong> {{ resultado.estado_final }}</p>
-      <h3>Pasos</h3>
-      <ol class="pasos">
-        {% for paso in resultado.pasos %}
-          <li class="{{ 'ok' if paso.ok else 'fallo' }}">{{ paso.descripcion }}</li>
-        {% endfor %}
-      </ol>
+        <summary>Detalle de la operación</summary>
+        <p><strong>Resultado:</strong> {{ resultado.estado_final }}</p>
+        <h3>Pasos</h3>
+        <ol class="pasos">
+          {% for paso in resultado.pasos %}
+            <li class="{{ 'ok' if paso.ok else 'fallo' }}">{{ paso.descripcion }}</li>
+          {% endfor %}
+        </ol>
 
-      <h3>Registros</h3>
-      <table class="datos compacta">
-        <thead><tr><th></th><th class="numero">Antes</th><th class="numero">Después</th></tr></thead>
-        <tbody>
-          <tr><td>Envíos</td><td class="numero">{{ resultado.conteo_antes.envios }}</td><td class="numero">{{ resultado.conteo_despues.envios }}</td></tr>
-          <tr><td>Paquetes</td><td class="numero">{{ resultado.conteo_antes.paquetes }}</td><td class="numero">{{ resultado.conteo_despues.paquetes }}</td></tr>
-        </tbody>
-      </table>
+        <h3>Registros</h3>
+        <table class="datos compacta">
+          <thead><tr><th></th><th class="numero">Antes</th><th class="numero">Después</th></tr></thead>
+          <tbody>
+            <tr><td>Envíos</td>
+                <td class="numero">{{ resultado.conteo_antes.envios }}</td>
+                <td class="numero">{{ resultado.conteo_despues.envios }}</td></tr>
+            <tr><td>Paquetes sin envío</td>
+                <td class="numero">{{ resultado.conteo_antes.paquetes_sin_envio }}</td>
+                <td class="numero">{{ resultado.conteo_despues.paquetes_sin_envio }}</td></tr>
+          </tbody>
+        </table>
       </details>
     </section>
   {% endif %}
 
+  <section class="tarjeta">
+    <h2>Nuevo envío</h2>
+    <form class="formulario" method="post" action="{{ url_for('envios.registrar') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-  <form class="formulario" method="post" action="{{ url_for('envios.registrar') }}">
-    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-
-    <fieldset>
-      <legend>Envío</legend>
       <label>Ruta
         <select name="id_ruta">
           {% for r in rutas %}
@@ -48,6 +54,7 @@
           {% endfor %}
         </select>
       </label>
+
       <label>Vehículo
         <select name="vehiculo">
           {% for v in vehiculos %}
@@ -57,46 +64,56 @@
           {% endfor %}
         </select>
       </label>
+
       <label>Costo <input type="text" name="costo" value="{{ formulario.get('costo', '') }}" placeholder="12000"></label>
       <label>Observación <input type="text" name="observacion" value="{{ formulario.get('observacion', '') }}" maxlength="100"></label>
-    </fieldset>
 
-    {% for n in range(1, max_paquetes + 1) %}
-      {% set prefijo = 'paquete-' ~ n ~ '-' %}
       <fieldset>
-        <legend>Paquete {{ n }}{% if n > 1 %} (opcional){% endif %}</legend>
-        <label>Descripción <input type="text" name="{{ prefijo }}descripcion" value="{{ formulario.get(prefijo ~ 'descripcion', '') }}" maxlength="100"></label>
-        <label>Peso (kg) <input type="text" name="{{ prefijo }}peso" value="{{ formulario.get(prefijo ~ 'peso', '') }}" placeholder="2.5"></label>
-        <label class="casilla"><input type="checkbox" name="{{ prefijo }}es_fragil" value="si" {% if formulario.get(prefijo ~ 'es_fragil') %}checked{% endif %}> Frágil</label>
-        <label>Observación <input type="text" name="{{ prefijo }}observacion" value="{{ formulario.get(prefijo ~ 'observacion', '') }}" maxlength="100"></label>
-        <label>Empresa
-          <select name="{{ prefijo }}empresa">
-            {% for e in empresas %}
-              <option value="{{ e.nit }}" {% if formulario.get(prefijo ~ 'empresa') == e.nit %}selected{% endif %}>{{ e.razon_social }} ({{ e.nit }})</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>Destinatario
-          <select name="{{ prefijo }}destinatario">
-            {% for p in personas %}
-              <option value="{{ p.num_documento }}" {% if formulario.get(prefijo ~ 'destinatario') == p.num_documento %}selected{% endif %}>{{ p.nombre }} ({{ p.num_documento }})</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>Dirección (agrupada por localidad)
-          <select name="{{ prefijo }}direccion">
-            {% for grupo in direcciones|groupby('localidad') %}
-              <optgroup label="{{ grupo.grouper }}">
-                {% for d in grupo.list %}
-                  <option value="{{ d.id }}" {% if formulario.get(prefijo ~ 'direccion') == d.id %}selected{% endif %}>{{ d.etiqueta }}</option>
-                {% endfor %}
-              </optgroup>
-            {% endfor %}
-          </select>
-        </label>
+        <legend>Paquetes a incluir (opcional)</legend>
+        {% for p in paquetes %}
+          <label class="casilla">
+            <input type="checkbox" name="paquetes" value="{{ p.id }}" {% if p.id in marcados %}checked{% endif %}>
+            {{ p.descripcion or 'Sin descripción' }} · {{ p.peso }} kg · {{ p.empresa }} · {{ p.localidad }}
+          </label>
+        {% else %}
+          <p class="vacio">No hay paquetes sin envío.</p>
+        {% endfor %}
       </fieldset>
-    {% endfor %}
 
-    <button type="submit">Registrar envío</button>
-  </form>
+      <button type="submit">Registrar envío</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Asignar paquetes a un envío existente</h2>
+    {% if pendientes and paquetes %}
+      <form class="formulario" method="post" action="{{ url_for('envios.asignar') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <label>Envío pendiente
+          <select name="id_envio">
+            {% for e in pendientes %}
+              <option value="{{ e.id }}">
+                {{ e.fecha_solicitud|fecha }} · {{ e.id_ruta }} ({{ e.localidad }}) · {{ e.vehiculo }} · {{ e.paquetes }} paquete(s), {{ e.peso_actual }} de {{ e.capacidad_vehiculo }} kg
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <fieldset>
+          <legend>Paquetes sin envío</legend>
+          {% for p in paquetes %}
+            <label class="casilla">
+              <input type="checkbox" name="paquetes_asignar" value="{{ p.id }}">
+              {{ p.descripcion or 'Sin descripción' }} · {{ p.peso }} kg · {{ p.empresa }} · {{ p.localidad }}
+            </label>
+          {% endfor %}
+        </fieldset>
+
+        <button type="submit">Asignar paquetes</button>
+      </form>
+    {% else %}
+      <p class="vacio">Para asignar se necesita al menos un envío pendiente y un paquete sin envío.</p>
+    {% endif %}
+  </section>
 {% endblock %}

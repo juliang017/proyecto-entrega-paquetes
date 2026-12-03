@@ -13,15 +13,9 @@ from ..sesion import obtener_bd
 
 bp = Blueprint("envios", __name__, url_prefix="/envios")
 
-MAX_PAQUETES = 3
-CAMPOS_PAQUETE = ("descripcion", "observacion", "peso", "es_fragil",
-                  "empresa", "destinatario", "direccion")
-
-
 @bp.get("/nuevo")
 def nuevo():
     return _mostrar_formulario(formulario={})
-
 
 @bp.post("/nuevo")
 def registrar():
@@ -32,13 +26,19 @@ def registrar():
         "vehiculo": formulario.get("vehiculo"),
         "id_ruta": formulario.get("id_ruta"),
     }
-    resultado = envio.registrar_envio_con_paquetes(
-        obtener_bd(),
-        datos_envio,
-        _paquetes_del_formulario(formulario),
-        forzar_fallo=formulario.get("forzar_fallo") == "si",
-    )
+    resultado = envio.registrar_envio(obtener_bd(), datos_envio,
+                                      _ids(formulario.getlist("paquetes")))
     return _mostrar_formulario(formulario=formulario, resultado=resultado)
+
+@bp.post("/asignar")
+def asignar():
+    resultado = envio.asignar_paquetes(obtener_bd(), request.form.get("id_envio", ""),
+                                       _ids(request.form.getlist("paquetes_asignar")))
+    return _mostrar_formulario(formulario={}, resultado=resultado)
+
+def _ids(valores):
+    """Ids sin repetir y con el largo de un UUID."""
+    return list(dict.fromkeys(v.strip()[:36] for v in valores if v.strip()))
 
 
 @bp.post("/<id_envio>/entrega")
@@ -69,27 +69,15 @@ def _destino_seguro(destino):
     return url_for("inicio.inicio")
 
 
-def _paquetes_del_formulario(formulario):
-    """Arma la lista de paquetes a partir de los campos ``paquete-N-campo``."""
-    paquetes = []
-    for numero in range(1, MAX_PAQUETES + 1):
-        paquete = {campo: formulario.get(f"paquete-{numero}-{campo}", "")
-                   for campo in CAMPOS_PAQUETE}
-        if paquete["descripcion"].strip() or paquete["peso"].strip():
-            paquetes.append(paquete)
-    return paquetes
-
-
 def _mostrar_formulario(formulario, resultado=None):
     bd = obtener_bd()
     return render_template(
         "envios/nuevo.html",
         formulario=formulario,
         resultado=resultado,
-        max_paquetes=MAX_PAQUETES,
         rutas=catalogos.rutas(bd),
         vehiculos=catalogos.vehiculos(bd),
-        empresas=catalogos.empresas(bd),
-        personas=catalogos.personas(bd),
-        direcciones=catalogos.direcciones(bd),
+        paquetes=envio.paquetes_sin_envio(bd),
+        pendientes=envio.envios_pendientes(bd),
     )
+
