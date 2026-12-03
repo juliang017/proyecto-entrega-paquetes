@@ -17,10 +17,10 @@
 -- Este archivo NO contiene contraseñas. Antes de correrlo, en la misma
 -- sesión de MySQL (como root o un usuario con CREATE USER), defina:
 --
---   USE sistemaenvios;
---   SET @clave_consulta  = 'la-clave-que-usted-escoja';
---   SET @clave_operacion = 'otra-clave-que-usted-escoja';
---   SET @host_app        = '127.0.0.1';   -- opcional; por defecto 'localhost'
+   USE sistemaenvios; -- nombre de la BD que utilice en la conexion
+   SET @clave_consulta  = 'la-clave-que-usted-escoja';
+   SET @clave_operacion = 'otra-clave-que-usted-escoja';
+   SET @host_app        = '127.0.0.1';   -- opcional; por defecto 'localhost'
 --   SOURCE Scripts/usuarios_app_5.sql;
 --
 -- Las mismas claves se escriben en el archivo .env de la aplicación
