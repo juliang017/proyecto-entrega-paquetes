@@ -1,0 +1,12 @@
+{# Datos de la unidad dentro de la dirección general.
+   Requiere `datos`, `edificios` y `tipos_destino`. #}
+{% from "_macros.html" import opciones %}
+<label>Edificio o conjunto
+  <select name="agrupacion_edificio">{{ opciones(edificios, 'edificio', actual=datos.get('agrupacion_edificio')) }}</select>
+</label>
+<label>Tipo de destino
+  <select name="tipo_destino">{{ opciones(tipos_destino, 'tipo', actual=datos.get('tipo_destino')) }}</select>
+</label>
+<label>Unidad (apartamento, oficina, local…)
+  <input type="text" name="unidad_privada" value="{{ datos.get('unidad_privada') or '' }}" maxlength="30" placeholder="Apto 302">
+</label>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Editar unidad{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('direcciones.ver', abreviatura=unidad.direccion) }}">← Volver a la dirección</a></p>
+  <h1>Editar unidad</h1>
+  {% if unidad.localidad %}<p>Localidad actual: {{ unidad.localidad }}</p>{% endif %}
+
+  <form class="formulario" method="post" action="{{ url_for('direcciones.actualizar_unidad', id_unidad=unidad.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Dirección
+      <select name="direccion">
+        {% for g in generales %}
+          <option value="{{ g.abreviatura }}" {% if unidad.direccion == g.abreviatura %}selected{% endif %}>{{ g.texto }} · {{ g.localidad }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="nota">La localidad de la unidad es la de la dirección escogida.</p>
+    {% with datos = unidad %}{% include "direcciones/_campos_unidad.html" %}{% endwith %}
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

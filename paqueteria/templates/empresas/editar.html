@@ -10,4 +10,6 @@
     <label>Razón social <input type="text" name="razon_social" value="{{ empresa.razon_social }}"></label>
     <button type="submit">Guardar</button>
   </form>
+
+  {% with tipo_contacto = 'empresa', dueno = empresa.nit %}{% include "_contactos.html" %}{% endwith %}
 {% endblock %}

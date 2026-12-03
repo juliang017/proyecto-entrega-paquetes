@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Dirección {{ general.abreviatura }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('direcciones.listar') }}">← Direcciones</a></p>
+  <h1>{{ general.texto }}</h1>
+  <p>Código <code>{{ general.abreviatura }}</code> · {{ general.localidad }}</p>
+
+  <section class="tarjeta">
+    <h2>Unidades de entrega ({{ unidades|length }})</h2>
+    {% if unidades %}
+      <table class="datos">
+        <thead><tr><th>Edificio</th><th>Tipo de destino</th><th>Unidad</th><th class="numero">Paquetes</th><th></th></tr></thead>
+        <tbody>
+          {% for u in unidades %}
+            <tr>
+              <td>{{ u.agrupacion_edificio }}</td>
+              <td>{{ u.tipo_destino }}</td>
+              <td>{{ u.unidad_privada }}</td>
+              <td class="numero">{{ u.paquetes }}</td>
+              <td><a href="{{ url_for('direcciones.editar_unidad', id_unidad=u.id) }}">Editar</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">Esta dirección todavía no tiene unidades. Agregue una para poder enviarle paquetes.</p>
+    {% endif %}
+
+    <h3>Agregar unidad</h3>
+    <form class="formulario" method="post" action="{{ url_for('direcciones.crear_unidad', abreviatura=general.abreviatura) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% with datos = formulario_unidad %}{% include "direcciones/_campos_unidad.html" %}{% endwith %}
+      <button type="submit">Agregar unidad</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Editar dirección</h2>
+    <p class="nota">Si cambia la localidad, también cambia la de todas sus unidades. No se permite si alguna
+      tiene paquetes asignados a un envío.</p>
+    <form class="formulario" method="post" action="{{ url_for('direcciones.actualizar', abreviatura=general.abreviatura) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% include "direcciones/_campos_general.html" %}
+      <button type="submit">Guardar</button>
+    </form>
+  </section>
+{% endblock %}

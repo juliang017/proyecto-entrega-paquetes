@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import opciones %}
+{% block titulo %}Conductores{% endblock %}
+{% block contenido %}
+  <h1>Conductores</h1>
+
+  <section class="tarjeta">
+    <h2>Registrar conductor</h2>
+    {% if personas %}
+      <form class="formulario" method="post" action="{{ url_for('conductores.crear') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Persona
+          <select name="num_licencia">{{ opciones(personas, 'num_documento', 'nombre', formulario.get('num_licencia')) }}</select>
+        </label>
+        <label>Categoría de licencia
+          <select name="categoria_licencia">{{ opciones(categorias, 'categoria', actual=formulario.get('categoria_licencia')) }}</select>
+        </label>
+        <label>Estado
+          <select name="estado">{{ opciones(estados, 'estado', actual=formulario.get('estado', 'Activo')) }}</select>
+        </label>
+        <button type="submit">Registrar</button>
+      </form>
+      <p class="nota">El número de licencia es el documento de la persona. Si no aparece en la lista,
+        regístrela primero en <a href="{{ url_for('personas.listar') }}">Personas</a>.</p>
+    {% else %}
+      <p class="vacio">Todas las personas registradas ya son conductores. Registre una persona nueva en
+        <a href="{{ url_for('personas.listar') }}">Personas</a>.</p>
+    {% endif %}
+  </section>
+
+  <table class="datos">
+    <thead>
+      <tr><th>Licencia</th><th>Nombre</th><th>Categoría</th><th>Vehículos</th>
+          <th class="numero">Jornadas</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for c in conductores %}
+        <tr>
+          <td>{{ c.num_licencia }}</td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.categoria_licencia }}</td>
+          <td>{{ c.vehiculos or '—' }}</td>
+          <td class="numero">{{ c.jornadas }}</td>
+          <td>
+            <form class="en-linea" method="post" action="{{ url_for('conductores.cambiar_estado', num_licencia=c.num_licencia) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <select name="estado">{{ opciones(estados, 'estado', actual=c.estado) }}</select>
+              <button type="submit" class="pequeno">Cambiar</button>
+            </form>
+          </td>
+          <td class="acciones">
+            <a href="{{ url_for('conductores.editar', num_licencia=c.num_licencia) }}">Editar</a>
+            <a href="{{ url_for('consultas.ver_conductor', num_licencia=c.num_licencia) }}">Envíos</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

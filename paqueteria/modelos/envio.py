@@ -238,3 +238,221 @@ def _entero(valor, nombre):
         return int(str(valor).strip().replace(".", "").replace(",", ""))
     except (TypeError, ValueError):
         raise DatoInvalido(f"El {nombre} debe ser un número entero.") from None
+
+
+# ====================================================================== #
+# Seguimiento: listar, cambiar de estado, editar y quitar paquetes
+# ====================================================================== #
+# Cambios de estado permitidos. Entregado y Cancelado son finales.
+TRANSICIONES = {
+    "Pendiente": ("Recogido", "Cancelado"),
+    "Recogido": ("En tránsito", "Entregado", "Cancelado"),
+    "En tránsito": ("Entregado", "Cancelado"),
+}
+
+ACCIONES_ESTADO = {
+    "Recogido": "Marcar recogido",
+    "En tránsito": "Marcar en tránsito",
+    "Entregado": "Registrar entrega",
+    "Cancelado": "Cancelar envío",
+}
+
+SQL_LISTAR_ENVIOS = """
+    SELECT e.id,
+           e.fecha_solicitud,
+           e.estado,
+           e.id_ruta,
+           r.localidad,
+           e.vehiculo,
+           e.costo,
+           (SELECT COUNT(*) FROM paquete p WHERE p.envio = e.id) AS paquetes
+    FROM envio e
+    JOIN ruta r ON r.id_ruta = e.id_ruta
+    ORDER BY e.fecha_solicitud DESC, e.id ASC
+"""
+
+SQL_LISTAR_ENVIOS_POR_ESTADO = """
+    SELECT e.id,
+           e.fecha_solicitud,
+           e.estado,
+           e.id_ruta,
+           r.localidad,
+           e.vehiculo,
+           e.costo,
+           (SELECT COUNT(*) FROM paquete p WHERE p.envio = e.id) AS paquetes
+    FROM envio e
+    JOIN ruta r ON r.id_ruta = e.id_ruta
+    WHERE e.estado = %s
+    ORDER BY e.fecha_solicitud DESC, e.id ASC
+"""
+
+SQL_ESTADOS_ENVIO = """
+    SELECT estado FROM estado_envio ORDER BY estado ASC
+"""
+
+SQL_ENVIO_CON_CARGA = """
+    SELECT e.id,
+           e.estado,
+           e.id_ruta,
+           e.vehiculo,
+           e.costo,
+           e.observacion,
+           (SELECT COUNT(*) FROM paquete p WHERE p.envio = e.id)                AS paquetes,
+           (SELECT COALESCE(SUM(p.peso), 0) FROM paquete p WHERE p.envio = e.id) AS peso
+    FROM envio e
+    WHERE e.id = %s
+"""
+
+# Cada UPDATE exige el estado actual en el WHERE: si otro usuario ya lo
+# cambió, afecta 0 filas en vez de saltarse un paso.
+SQL_MARCAR_RECOGIDO = """
+    UPDATE envio
+    SET estado = 'Recogido',
+        fecha_recorrido = NOW()
+    WHERE id = %s
+      AND estado = 'Pendiente'
+"""
+
+SQL_MARCAR_EN_TRANSITO = """
+    UPDATE envio
+    SET estado = 'En tránsito',
+        fecha_recorrido = COALESCE(fecha_recorrido, NOW())
+    WHERE id = %s
+      AND estado = 'Recogido'
+"""
+
+SQL_CANCELAR = """
+    UPDATE envio
+    SET estado = 'Cancelado'
+    WHERE id = %s
+      AND estado IN ('Pendiente', 'Recogido', 'En tránsito')
+"""
+
+# Al cancelar, los paquetes quedan libres para asignarlos a otro envío.
+SQL_LIBERAR_PAQUETES = """
+    UPDATE paquete
+    SET envio = NULL
+    WHERE envio = %s
+"""
+
+SQL_POR_ESTADO = {
+    "Recogido": SQL_MARCAR_RECOGIDO,
+    "En tránsito": SQL_MARCAR_EN_TRANSITO,
+    "Entregado": SQL_REGISTRAR_ENTREGA,
+    "Cancelado": SQL_CANCELAR,
+}
+
+SQL_CAPACIDAD_VEHICULO = """
+    SELECT tv.capacidad_vehiculo
+    FROM vehiculo v
+    JOIN tipo_vehiculo tv ON tv.tipo = v.tipo_vehiculo
+    WHERE v.placa = %s
+"""
+
+SQL_ACTUALIZAR_ENVIO = """
+    UPDATE envio
+    SET costo = %s,
+        observacion = %s,
+        vehiculo = %s,
+        id_ruta = %s
+    WHERE id = %s
+      AND estado = 'Pendiente'
+"""
+
+SQL_QUITAR_PAQUETE = """
+    UPDATE paquete
+    SET envio = NULL
+    WHERE id = %s
+      AND envio = %s
+"""
+
+
+def listar(bd, estado=""):
+    estado = _texto(estado)
+    if estado:
+        return bd.consultar(SQL_LISTAR_ENVIOS_POR_ESTADO, (estado,))
+    return bd.consultar(SQL_LISTAR_ENVIOS)
+
+
+def estados(bd):
+    return bd.consultar(SQL_ESTADOS_ENVIO)
+
+
+def obtener_para_editar(bd, id_envio):
+    return bd.consultar_uno(SQL_ENVIO_CON_CARGA, (id_envio,))
+
+
+def siguientes_estados(estado):
+    """Estados a los que puede pasar un envío, con el texto del botón."""
+    return [(e, ACCIONES_ESTADO[e]) for e in TRANSICIONES.get(estado, ())]
+
+
+def cambiar_estado(bd, id_envio, nuevo):
+    """Cambia el estado según TRANSICIONES. Devuelve un dict con filas por tabla.
+
+    Reglas de la aplicación:
+    * Un envío sin paquetes no se puede recoger.
+    * Al cancelar, sus paquetes se liberan (UPDATE en envio y paquete, en una
+      transacción).
+    """
+    if nuevo not in SQL_POR_ESTADO:
+        raise DatoInvalido("El estado escogido no es válido.")
+    filas = {"envio": 0, "paquete": 0}
+    with bd.transaccion() as tx:
+        actual = tx.consultar_uno(SQL_ENVIO_CON_CARGA, (id_envio,))
+        if actual is None:
+            raise ReglaNegocioError("El envío no existe.")
+        if nuevo not in TRANSICIONES.get(actual["estado"], ()):
+            raise ReglaNegocioError(
+                f"Un envío en estado «{actual['estado']}» no puede pasar a «{nuevo}»."
+            )
+        if nuevo == "Recogido" and actual["paquetes"] == 0:
+            raise ReglaNegocioError("No se puede recoger un envío que no tiene paquetes.")
+        filas["envio"] = tx.ejecutar(SQL_POR_ESTADO[nuevo], (id_envio,))
+        if nuevo == "Cancelado":
+            filas["paquete"] = tx.ejecutar(SQL_LIBERAR_PAQUETES, (id_envio,))
+    return filas
+
+
+def editar(bd, id_envio, datos):
+    """Edita un envío Pendiente.
+
+    Reglas de la aplicación:
+    * Solo se editan envíos Pendiente.
+    * Si ya tiene paquetes, no se cambia la ruta (los paquetes son de esa localidad).
+    * El vehículo debe cumplir la regla del negocio y tener capacidad para la carga.
+    """
+    costo = _entero(datos.get("costo"), "costo")
+    vehiculo = _texto(datos.get("vehiculo"))
+    ruta = _texto(datos.get("id_ruta"))
+    with bd.transaccion() as tx:
+        actual = tx.consultar_uno(SQL_ENVIO_CON_CARGA, (id_envio,))
+        if actual is None:
+            raise ReglaNegocioError("El envío no existe.")
+        if actual["estado"] != "Pendiente":
+            raise ReglaNegocioError("Solo se pueden editar envíos pendientes.")
+        if ruta != actual["id_ruta"] and actual["paquetes"]:
+            raise ReglaNegocioError(
+                "No se puede cambiar la ruta de un envío que ya tiene paquetes. "
+                "Quite primero los paquetes."
+            )
+        if vehiculo != actual["vehiculo"]:
+            validar_regla_vehiculo(tx, vehiculo)
+            capacidad = tx.consultar_uno(SQL_CAPACIDAD_VEHICULO, (vehiculo,))
+            if capacidad and actual["peso"] > capacidad["capacidad_vehiculo"]:
+                raise ReglaNegocioError(
+                    f"El vehículo {vehiculo} carga hasta {capacidad['capacidad_vehiculo']} kg "
+                    f"y el envío lleva {actual['peso']} kg."
+                )
+        return tx.ejecutar(
+            SQL_ACTUALIZAR_ENVIO,
+            (costo, _texto(datos.get("observacion")), vehiculo, ruta, id_envio),
+        )
+
+
+def quitar_paquete(bd, id_envio, id_paquete):
+    """Saca un paquete de un envío Pendiente; el paquete queda sin envío."""
+    with bd.transaccion() as tx:
+        if tx.consultar_uno(SQL_ENVIO_PENDIENTE, (id_envio,)) is None:
+            raise ReglaNegocioError("Solo se pueden quitar paquetes de envíos pendientes.")
+        return tx.ejecutar(SQL_QUITAR_PAQUETE, (id_paquete, id_envio))

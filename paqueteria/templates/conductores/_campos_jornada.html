@@ -1,0 +1,10 @@
+{# Campos de una jornada. Requiere `datos` (dict o formulario), `marcados`
+   (días seleccionados) y `dias_semana`. #}
+<label>Hora de inicio <input type="time" name="hora_inicio" value="{{ datos.get('hora_inicio')|hora }}"></label>
+<label>Hora de fin <input type="time" name="hora_fin" value="{{ datos.get('hora_fin')|hora }}"></label>
+<fieldset>
+  <legend>Días</legend>
+  {% for dia in dias_semana %}
+    <label class="casilla"><input type="checkbox" name="dias" value="{{ dia }}" {% if dia in marcados %}checked{% endif %}> {{ dia }}</label>
+  {% endfor %}
+</fieldset>

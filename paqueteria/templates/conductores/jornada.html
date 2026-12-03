@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Jornada {{ jornada.id_jornada }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ url_for('conductores.editar', num_licencia=jornada.id_conductor) }}">← Volver al conductor</a></p>
+  <h1>Jornada {{ jornada.id_jornada }}</h1>
+  <p class="nota">Puede cambiar el horario, cambiar un día por otro o agregar días.
+    Para quitar días sin reemplazarlos, registre una jornada nueva.</p>
+
+  <form class="formulario" method="post" action="{{ url_for('conductores.actualizar_jornada', id_jornada=jornada.id_jornada) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% with datos = jornada, marcados = jornada.dias %}
+      {% include "conductores/_campos_jornada.html" %}
+    {% endwith %}
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

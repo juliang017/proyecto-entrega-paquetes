@@ -10,4 +10,6 @@
     {% with datos = persona %}{% include "personas/_campos.html" %}{% endwith %}
     <button type="submit">Guardar</button>
   </form>
+
+  {% with tipo_contacto = 'persona', dueno = persona.num_documento %}{% include "_contactos.html" %}{% endwith %}
 {% endblock %}
