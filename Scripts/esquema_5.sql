@@ -403,4 +403,65 @@ BEGIN
   END IF;
 END$$
 
+DROP TRIGGER IF EXISTS `trg_estado_final_envio`$$
+CREATE TRIGGER `trg_estado_final_envio`
+BEFORE UPDATE ON `envio`
+FOR EACH ROW
+BEGIN
+  IF OLD.`estado` = 'Entregado'
+     AND NEW.`estado` <> OLD.`estado` THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'No se puede cambiar el estado de un envío que ya fue entregado';
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_validar_mantenimiento_vehiculo`$$
+CREATE TRIGGER `trg_validar_mantenimiento_vehiculo`
+BEFORE UPDATE ON `vehiculo`
+FOR EACH ROW
+BEGIN
+  IF NEW.`estado` = 'Mantenimiento'
+     AND EXISTS (
+       SELECT 1
+       FROM `envio`
+       WHERE `vehiculo` = NEW.`placa`
+         AND `estado` IN ('Pendiente', 'Recogido', 'En tránsito')
+     ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'No se puede pasar a mantenimiento un vehículo con envíos activos';
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_validar_vehiculo_envio_insert`$$
+CREATE TRIGGER `trg_validar_vehiculo_envio_insert`
+BEFORE INSERT ON `envio`
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM `vehiculo`
+    WHERE `placa` = NEW.`vehiculo`
+      AND `estado` = 'Mantenimiento'
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'No se puede asignar a un envío un vehículo en mantenimiento';
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_validar_vehiculo_envio_update`$$
+CREATE TRIGGER `trg_validar_vehiculo_envio_update`
+BEFORE UPDATE ON `envio`
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM `vehiculo`
+    WHERE `placa` = NEW.`vehiculo`
+      AND `estado` = 'Mantenimiento'
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'No se puede asignar a un envío un vehículo en mantenimiento';
+  END IF;
+END$$
+
 DELIMITER ;
