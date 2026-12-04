@@ -47,7 +47,7 @@ class BaseDatos:
         if self._credenciales is None:
             raise BaseDatosNoDisponible(
                 "La aplicación no tiene configurado el usuario de base de datos "
-                "para este perfil. Revise el archivo .env."
+                "para este perfil."
             )
         if self._conexion is None:
             c = self._credenciales

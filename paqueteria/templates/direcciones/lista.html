@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import opciones %}
+{% block titulo %}Direcciones{% endblock %}
+{% block contenido %}
+  <h1>Direcciones</h1>
+  <p class="nota">Una dirección es la vía (por ejemplo «Calle 3A Bis Norte # 7B-01 Sur»). Dentro de ella se
+    registran las unidades de entrega: edificio, tipo de destino y apartamento u oficina. Los paquetes se envían a una unidad.</p>
+
+  <section class="tarjeta">
+    <h2>Registrar dirección</h2>
+    <form class="formulario" method="post" action="{{ url_for('direcciones.crear') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% with datos = formulario %}{% include "direcciones/_campos_general.html" %}{% endwith %}
+      <button type="submit">Registrar dirección</button>
+    </form>
+  </section>
+
+  <form class="formulario en-linea" method="get" action="{{ url_for('direcciones.listar') }}">
+    <label for="localidad">Localidad:</label>
+    <select id="localidad" name="localidad">{{ opciones(localidades, 'nombre', actual=localidad, vacio='Todas') }}</select>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <table class="datos">
+    <thead><tr><th>Dirección</th><th>Código</th><th>Localidad</th><th class="numero">Unidades</th><th></th></tr></thead>
+    <tbody>
+      {% for g in generales %}
+        <tr class="{{ 'cero' if g.unidades == 0 }}">
+          <td>{{ g.texto }}</td>
+          <td><code>{{ g.abreviatura }}</code></td>
+          <td>{{ g.localidad }}</td>
+          <td class="numero">{{ g.unidades }}</td>
+          <td><a href="{{ url_for('direcciones.ver', abreviatura=g.abreviatura) }}">Ver y editar</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="vacio">No hay direcciones en esta localidad.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

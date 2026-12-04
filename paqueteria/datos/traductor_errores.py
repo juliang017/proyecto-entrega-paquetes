@@ -39,6 +39,9 @@ MENSAJES_CHECK = {
     "chk_correo_exclusivo": "Un correo debe pertenecer a una persona o a una empresa, no a ambas.",
     "chk_telefono_exclusivo": "Un teléfono debe pertenecer a una persona o a una empresa, no a ambas.",
     "chk_capacidad_vehiculo": "La capacidad del vehículo debe ser mayor que cero.",
+    "direccion_general_cuadrantes_distintos_check": (
+        "El cuadrante de la vía y el del cruce no pueden ser el mismo."
+    ),
 }
 
 # Mensajes para UNIQUE / PRIMARY KEY, por "tabla.indice".
@@ -50,6 +53,11 @@ MENSAJES_DUPLICADO = {
     "correo.PRIMARY": "Ese correo ya está registrado.",
     "paquete.PRIMARY": "El paquete ya existe.",
     "envio.PRIMARY": "El envío ya existe.",
+    "vehiculo.PRIMARY": "Ya existe un vehículo con esa placa.",
+    "conductor.PRIMARY": "Esa persona ya está registrada como conductor.",
+    "horario_conductor.PRIMARY": "Otra jornada se registró al mismo tiempo. Intente de nuevo.",
+    "dia_conductor.PRIMARY": "La jornada ya tiene ese día.",
+    "direccion_general.PRIMARY": "Esa dirección ya está registrada.",
 }
 
 # Mensajes al borrar un padre que todavía tiene hijos (1451), por restricción.
@@ -71,6 +79,27 @@ MENSAJES_PADRE_INEXISTENTE = {
     "fk_envio_vehiculo": "El vehículo escogido no existe.",
     "fk_envio_ruta": "La ruta escogida no existe.",
     "fk_envio_estado": "El estado del envío no es válido.",
+    "fk_conductor_persona": "La persona no está registrada. Regístrela primero en Personas.",
+    "fk_conductor_estado": "El estado del conductor no es válido.",
+    "fk_conductor_categoria": "La categoría de licencia no es válida.",
+    "fk_horario_conductor": "El conductor de la jornada no existe.",
+    "fk_dia_horario": "La jornada no existe.",
+    "fk_vehiculo_tipo": "El tipo de vehículo no es válido.",
+    "fk_vehiculo_marca": "La marca del vehículo no es válida.",
+    "fk_vehiculo_conductor": "El conductor escogido no está registrado.",
+    "fk_vehiculo_estado": "El estado del vehículo no es válido.",
+    "fk_direccion_general_tipo_via": "El tipo de vía no es válido.",
+    "fk_direccion_general_cuadrante_via": "El cuadrante de la vía no es válido.",
+    "fk_direccion_general_cuadrante_cruce": "El cuadrante del cruce no es válido.",
+    "fk_direccion_general_localidad": "La localidad no es válida.",
+    "fk_direccion_general": "La dirección general escogida no existe.",
+    "fk_direccion_agrupacion": "El edificio escogido no existe.",
+    "fk_direccion_tipo_destino": "El tipo de destino no es válido.",
+    "fk_direccion_localidad": "La localidad no es válida.",
+    "fk_correo_persona": "La persona del correo no existe.",
+    "fk_correo_empresa": "La empresa del correo no existe.",
+    "fk_telefono_persona": "La persona del teléfono no existe.",
+    "fk_telefono_empresa": "La empresa del teléfono no existe.",
 }
 
 _RE_CHECK = re.compile(r"[Cc]heck constraint '([^']+)'")
@@ -96,9 +125,7 @@ def traducir(error):
 
     if codigo in CODIGOS_SIN_PERMISO:
         return ErrorBaseDatos(
-            "Su usuario no tiene permiso para esta operación: la base de datos la "
-            "rechazó. El perfil de consulta (conductor) solo puede leer las vistas "
-            "de coordinación y de entregas.",
+            "Su usuario no tiene permiso para realizar esta operación.",
             tipo="permiso",
         )
 

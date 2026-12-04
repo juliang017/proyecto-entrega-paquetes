@@ -2,9 +2,6 @@
 {% block titulo %}Coordinación de envíos{% endblock %}
 {% block contenido %}
   <h1>Coordinación de envíos</h1>
-  <p class="nota">Esta pantalla lee de la vista <code>v_coordinacion_envio</code> (Scripts/vistas_esquema_5.sql), no de las tablas.
-    El SQL está en <code>paqueteria/modelos/vistas.py</code>. Permiso: <code>rol_conductor</code>.</p>
-  {% include "_aviso_consulta.html" %}
 
   <form class="formulario en-linea" method="get" action="{{ url_for('vistas.ver_coordinacion') }}">
     <label for="placa">Placa:</label>

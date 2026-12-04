@@ -9,6 +9,7 @@ por la URL, MySQL rechaza el SELECT y el manejador de ``ErrorBaseDatos`` en
 from flask import Blueprint, abort, render_template, request
 
 from ..modelos import alertas, busqueda, detalle, reportes
+from ..modelos import envio as envios_modelo
 from ..sesion import obtener_bd
 
 bp = Blueprint("consultas", __name__)
@@ -66,7 +67,8 @@ def ver_envio(id_envio):
     if envio is None:
         abort(404)
     paquetes = detalle.paquetes_de_envio(bd, id_envio)
-    return render_template("detalle_envio.html", envio=envio, paquetes=paquetes)
+    return render_template("detalle_envio.html", envio=envio, paquetes=paquetes,
+                           siguientes=envios_modelo.siguientes_estados(envio["estado"]))
 
 
 @bp.get("/alertas")

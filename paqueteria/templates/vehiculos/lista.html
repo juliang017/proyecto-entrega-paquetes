@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import opciones %}
+{% block titulo %}Vehículos{% endblock %}
+{% block contenido %}
+  <h1>Vehículos</h1>
+
+  <section class="tarjeta">
+    <h2>Registrar vehículo</h2>
+    <form class="formulario" method="post" action="{{ url_for('vehiculos.crear') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Placa <input type="text" name="placa" value="{{ formulario.get('placa', '') }}" maxlength="6" placeholder="ABC123"></label>
+      {% with datos = formulario %}{% include "vehiculos/_campos.html" %}{% endwith %}
+      <button type="submit">Registrar</button>
+    </form>
+  </section>
+
+  <table class="datos">
+    <thead>
+      <tr><th>Placa</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Conductor</th>
+          <th class="numero">Envíos activos</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for v in vehiculos %}
+        <tr>
+          <td>{{ v.placa }}</td>
+          <td>{{ v.tipo_vehiculo }} ({{ v.capacidad_vehiculo }} kg)</td>
+          <td>{{ v.marca_vehiculo }}</td>
+          <td>{{ v.modelo or '—' }}</td>
+          <td>{{ v.conductor or 'Sin conductor' }}</td>
+          <td class="numero">{{ v.envios_activos }}</td>
+          <td>
+            <form class="en-linea" method="post" action="{{ url_for('vehiculos.cambiar_estado', placa=v.placa) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <select name="estado">{{ opciones(estados, 'estado', actual=v.estado) }}</select>
+              <button type="submit" class="pequeno">Cambiar</button>
+            </form>
+          </td>
+          <td><a href="{{ url_for('vehiculos.editar', placa=v.placa) }}">Editar</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

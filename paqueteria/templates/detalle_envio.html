@@ -1,15 +1,13 @@
 {% extends "base.html" %}
 {% block titulo %}Envío {{ envio.id_envio|corto }}{% endblock %}
 {% block contenido %}
+  <p><a href="{{ url_for('envios.listar') }}">← Envíos</a></p>
   <h1>Envío <code>{{ envio.id_envio|corto }}</code></h1>
 
   <section class="tarjeta">
     <table class="datos compacta">
       <tr><th>Id completo</th><td><code>{{ envio.id_envio }}</code></td></tr>
-      <tr><th>Estado</th><td>{{ envio.estado }}
-        {% if envio.estado in ('Recogido', 'En tránsito') %}
-          {% with id_envio_boton = envio.id_envio %}{% include "_boton_entrega.html" %}{% endwith %}
-        {% endif %}</td></tr>
+      <tr><th>Estado</th><td>{{ envio.estado }}</td></tr>
       <tr><th>Solicitud / recorrido / entrega</th>
           <td>{{ envio.fecha_solicitud|fecha }} · {{ envio.fecha_recorrido|fecha }} · {{ envio.fecha_entrega|fecha }}</td></tr>
       <tr><th>Costo</th><td>{{ envio.costo|moneda }}</td></tr>
@@ -18,6 +16,16 @@
       <tr><th>Conductor</th><td>{{ envio.conductor or 'Sin conductor' }}{% if envio.num_licencia %} ({{ envio.num_licencia }}){% endif %}</td></tr>
       <tr><th>Observación</th><td>{{ envio.observacion or '—' }}</td></tr>
     </table>
+
+    {% if siguientes or envio.estado == 'Pendiente' %}
+      <div class="acciones">
+        {% with id_envio_boton = envio.id_envio %}{% include "_botones_estado.html" %}{% endwith %}
+        {% if envio.estado == 'Pendiente' %}
+          <a href="{{ url_for('envios.editar', id_envio=envio.id_envio) }}">Editar envío</a>
+          <a href="{{ url_for('envios.nuevo') }}">Asignar paquetes</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </section>
 
   <h2>Paquetes ({{ paquetes|length }})</h2>
@@ -26,7 +34,8 @@
       <thead>
         <tr><th>Paquete</th><th>Descripción</th><th class="numero">Peso (kg)</th><th>Frágil</th>
             <th>Destinatario</th><th>Teléfono</th>
-            <th>Empresa</th><th>Edificio</th><th>Unidad</th><th>Localidad</th></tr>
+            <th>Empresa</th><th>Edificio</th><th>Unidad</th><th>Localidad</th>
+            {% if envio.estado == 'Pendiente' %}<th></th>{% endif %}</tr>
       </thead>
       <tbody>
         {% for p in paquetes %}
@@ -41,6 +50,15 @@
             <td>{{ p.agrupacion_edificio }}</td>
             <td>{{ p.unidad_privada }}</td>
             <td>{{ p.localidad }}</td>
+            {% if envio.estado == 'Pendiente' %}
+              <td>
+                <form method="post" action="{{ url_for('envios.quitar_paquete', id_envio=envio.id_envio, id_paquete=p.id_paquete) }}"
+                      onsubmit="return confirm('¿Quitar este paquete del envío?');">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="peligro">Quitar</button>
+                </form>
+              </td>
+            {% endif %}
           </tr>
         {% endfor %}
       </tbody>

@@ -11,7 +11,7 @@ tiene pantalla propia.
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from ..errores import ErrorAplicacion
-from ..modelos import catalogos, persona
+from ..modelos import catalogos, contacto, persona
 from ..sesion import obtener_bd
 
 bp = Blueprint("personas", __name__, url_prefix="/personas")
@@ -27,7 +27,7 @@ def crear():
     try:
         filas = persona.insertar(obtener_bd(), request.form)
     except ErrorAplicacion as error:
-        flash(f"{error.mensaje} No se guardó nada (ROLLBACK).", "error")
+        flash(f"{error.mensaje} No se guardó ningún dato.", "error")
         return _mostrar_lista(request.form), 400
     flash(
         "Persona registrada. Filas afectadas: "
@@ -44,7 +44,8 @@ def editar(num_documento):
     if registro is None:
         abort(404)
     return render_template("personas/editar.html", persona=registro,
-                           tipos_documento=catalogos.tipos_documento(bd))
+                           tipos_documento=catalogos.tipos_documento(bd),
+                           contactos=contacto.contactos(bd, "persona", num_documento))
 
 
 @bp.post("/<num_documento>/editar")
@@ -56,7 +57,8 @@ def actualizar(num_documento):
         flash(error.mensaje, "error")
         registro = {**request.form.to_dict(), "num_documento": num_documento}
         return render_template("personas/editar.html", persona=registro,
-                               tipos_documento=catalogos.tipos_documento(bd)), 400
+                               tipos_documento=catalogos.tipos_documento(bd),
+                               contactos=contacto.contactos(bd, "persona", num_documento)), 400
     flash(f"Persona actualizada. Filas afectadas: {filas}.", "exito")
     return redirect(url_for("personas.listar"))
 

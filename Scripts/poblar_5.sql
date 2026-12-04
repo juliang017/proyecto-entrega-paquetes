@@ -1,3 +1,5 @@
+use `sistemaenvios`;
+
 DELETE FROM `paquete`;
 DELETE FROM `envio`;
 DELETE FROM `dia_conductor`;
@@ -319,7 +321,7 @@ SELECT CONCAT('Paquete ', seq.n),
        (
          SELECT d.`id`
          FROM `direccion` d
-         WHERE d.`direccion` = CONCAT('DIR-', LPAD(MOD(MOD(seq.n, 35), 22) + 1, 2, '0'))
+         WHERE d.`direccion` = CONCAT('DIR-', LPAD(MOD(MOD(seq.n - 1, 35) + 1, 22) + 1, 2, '0'))
        ),
        (
          SELECT e.`id`
