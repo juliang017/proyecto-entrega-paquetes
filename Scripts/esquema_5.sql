@@ -439,12 +439,17 @@ FOR EACH ROW
 BEGIN
   IF EXISTS (
     SELECT 1
-    FROM `vehiculo`
-    WHERE `placa` = NEW.`vehiculo`
-      AND `estado` = 'Mantenimiento'
+    FROM `vehiculo` v
+    LEFT JOIN `conductor` c ON c.`num_licencia` = v.`id_conductor`
+    WHERE v.`placa` = NEW.`vehiculo`
+      AND (
+        v.`estado` = 'Mantenimiento'
+        OR c.`estado` IS NULL
+        OR c.`estado` <> 'Activo'
+      )
   ) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'No se puede asignar a un envío un vehículo en mantenimiento';
+      SET MESSAGE_TEXT = 'No se puede asignar el envío: el vehículo está en mantenimiento o su conductor no está activo';
   END IF;
 END$$
 
@@ -455,12 +460,37 @@ FOR EACH ROW
 BEGIN
   IF EXISTS (
     SELECT 1
-    FROM `vehiculo`
-    WHERE `placa` = NEW.`vehiculo`
-      AND `estado` = 'Mantenimiento'
+    FROM `vehiculo` v
+    LEFT JOIN `conductor` c ON c.`num_licencia` = v.`id_conductor`
+    WHERE v.`placa` = NEW.`vehiculo`
+      AND (
+        v.`estado` = 'Mantenimiento'
+        OR c.`estado` IS NULL
+        OR c.`estado` <> 'Activo'
+      )
   ) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'No se puede asignar a un envío un vehículo en mantenimiento';
+      SET MESSAGE_TEXT = 'No se puede asignar el envío: el vehículo está en mantenimiento o su conductor no está activo';
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_estado_conductor_estado_envios`$$
+CREATE TRIGGER `trg_estado_conductor_estado_envios`
+BEFORE UPDATE ON `conductor`
+FOR EACH ROW
+BEGIN
+  IF NEW.`estado` IN ('Suspendido', 'Vacaciones') THEN
+    IF EXISTS (
+      SELECT 1
+      FROM `vehiculo` v
+      JOIN `envio` e ON e.`vehiculo` = v.`placa`
+      WHERE v.`id_conductor` = NEW.`num_licencia`
+        AND e.`estado` <> 'Entregado'
+    ) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+          'No se puede suspender o poner de vacaciones al conductor mientras tenga envíos no entregados';
+    END IF;
   END IF;
 END$$
 
